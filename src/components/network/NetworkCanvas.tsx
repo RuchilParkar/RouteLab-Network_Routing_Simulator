@@ -1,0 +1,260 @@
+import React, { useCallback, useMemo } from 'react';
+import {
+  Background,
+  BackgroundVariant,
+  type Connection,
+  ConnectionMode,
+  Controls,
+  type Edge,
+  MarkerType,
+  MiniMap,
+  type Node,
+  type OnNodesChange,
+  ReactFlow,
+} from '@xyflow/react';
+import type { NetworkEdge, NetworkNode } from '../../types/network';
+import { DeviceNode, type DeviceNodeData } from './DeviceNode';
+import { WeightedEdge, type WeightedEdgeData } from './WeightedEdge';
+
+export interface NetworkCanvasProps {
+  nodes: NetworkNode[];
+  edges: NetworkEdge[];
+  editable?: boolean;
+  sourceNodeId?: string;
+  destinationNodeId?: string;
+  selectedNodeId?: string | null;
+  selectedEdgeId?: string | null;
+  // Simulation visual state
+  currentNodeId?: string;
+  visitedNodeIds?: string[];
+  frontierNodeIds?: string[];
+  activeEdgeId?: string;
+  highlightedPath?: string[];
+  highlightedAltColor?: string;
+  tentativeDistances?: Record<string, number>;
+  packetNodeId?: string | null;
+  // Callbacks
+  onNodeSelect?: (nodeId: string | null) => void;
+  onEdgeSelect?: (edgeId: string | null) => void;
+  onNodePositionChange?: (nodeId: string, pos: { x: number; y: number }) => void;
+  onConnectNodes?: (source: string, target: string) => void;
+  onPaneClick?: () => void;
+  showMiniMap?: boolean;
+  className?: string;
+}
+
+const nodeTypes = {
+  device: DeviceNode,
+};
+
+const edgeTypes = {
+  weighted: WeightedEdge,
+};
+
+export const NetworkCanvas: React.FC<NetworkCanvasProps> = ({
+  nodes,
+  edges,
+  editable = false,
+  sourceNodeId,
+  destinationNodeId,
+  selectedNodeId,
+  selectedEdgeId,
+  currentNodeId,
+  visitedNodeIds = [],
+  frontierNodeIds = [],
+  activeEdgeId,
+  highlightedPath = [],
+  highlightedAltColor,
+  tentativeDistances,
+  packetNodeId,
+  onNodeSelect,
+  onEdgeSelect,
+  onNodePositionChange,
+  onConnectNodes,
+  onPaneClick,
+  showMiniMap = false,
+  className = 'h-[480px]',
+}) => {
+  const pathNodeSet = useMemo(() => new Set(highlightedPath), [highlightedPath]);
+  const visitedSet = useMemo(() => new Set(visitedNodeIds), [visitedNodeIds]);
+  const frontierSet = useMemo(() => new Set(frontierNodeIds), [frontierNodeIds]);
+
+  // Build set of directed/undirected edge pairs in highlightedPath
+  const pathEdgeSet = useMemo(() => {
+    const set = new Set<string>();
+    for (let i = 0; i < highlightedPath.length - 1; i++) {
+      const u = highlightedPath[i];
+      const v = highlightedPath[i + 1];
+      set.add(`${u}->${v}`);
+      set.add(`${v}->${u}`);
+    }
+    return set;
+  }, [highlightedPath]);
+
+  const flowNodes: Node<DeviceNodeData>[] = useMemo(
+    () =>
+      nodes.map((n) => {
+        let visualState: DeviceNodeData['visualState'] = 'idle';
+        if (n.status === 'failed') {
+          visualState = 'failed';
+        } else if (currentNodeId === n.id) {
+          visualState = 'current';
+        } else if (pathNodeSet.has(n.id)) {
+          visualState = 'path';
+        } else if (visitedSet.has(n.id)) {
+          visualState = 'visited';
+        } else if (frontierSet.has(n.id)) {
+          visualState = 'frontier';
+        }
+
+        return {
+          id: n.id,
+          type: 'device',
+          position: n.position,
+          selected: selectedNodeId === n.id,
+          draggable: editable,
+          data: {
+            label: n.label,
+            deviceType: n.type,
+            status: n.status,
+            ip: n.metadata?.ip,
+            visualState,
+            tentativeDistance: tentativeDistances ? tentativeDistances[n.id] : undefined,
+            isSource: sourceNodeId === n.id,
+            isDestination: destinationNodeId === n.id,
+            hasPacket: packetNodeId === n.id,
+          },
+        };
+      }),
+    [
+      nodes,
+      currentNodeId,
+      pathNodeSet,
+      visitedSet,
+      frontierSet,
+      selectedNodeId,
+      editable,
+      tentativeDistances,
+      sourceNodeId,
+      destinationNodeId,
+      packetNodeId,
+    ]
+  );
+
+  const flowEdges: Edge<WeightedEdgeData>[] = useMemo(
+    () =>
+      edges.map((e) => {
+        let visualState: WeightedEdgeData['visualState'] = 'idle';
+        const onPath =
+          pathEdgeSet.has(`${e.source}->${e.target}`) &&
+          e.status === 'active';
+
+        if (e.status === 'failed') {
+          visualState = 'failed';
+        } else if (e.status === 'disabled') {
+          visualState = 'disabled';
+        } else if (activeEdgeId === e.id) {
+          visualState = 'exploring';
+        } else if (onPath) {
+          visualState = highlightedAltColor ? 'alt' : 'path';
+        }
+
+        return {
+          id: e.id,
+          source: e.source,
+          target: e.target,
+          type: 'weighted',
+          selected: selectedEdgeId === e.id,
+          markerEnd: e.directed
+            ? {
+                type: MarkerType.ArrowClosed,
+                color: visualState === 'path' ? '#64A6E8' : '#758496',
+              }
+            : undefined,
+          data: {
+            weight: e.weight,
+            latency: e.latency,
+            bandwidth: e.bandwidth,
+            status: e.status,
+            directed: e.directed,
+            visualState,
+            altColor: highlightedAltColor,
+          },
+        };
+      }),
+    [edges, pathEdgeSet, activeEdgeId, highlightedAltColor, selectedEdgeId]
+  );
+
+  const handleNodesChange: OnNodesChange<Node<DeviceNodeData>> = useCallback(
+    (changes) => {
+      if (!editable || !onNodePositionChange) return;
+      for (const ch of changes.getByType('position')) {
+        if (ch.position) {
+          onNodePositionChange(ch.id, ch.position);
+        }
+      }
+    },
+    [editable, onNodePositionChange]
+  );
+
+  const handleConnect = useCallback(
+    (conn: Connection) => {
+      if (!editable || !onConnectNodes) return;
+      if (conn.source && conn.target) {
+        onConnectNodes(conn.source, conn.target);
+      }
+    },
+    [editable, onConnectNodes]
+  );
+
+  return (
+    <div
+      className={`w-full overflow-hidden rounded-md border border-[#354454] bg-[#10151B] ${className}`}
+    >
+      <ReactFlow
+        nodes={flowNodes}
+        edges={flowEdges}
+        nodeTypes={nodeTypes}
+        edgeTypes={edgeTypes}
+        onNodesChange={handleNodesChange}
+        onConnect={handleConnect}
+        onNodeClick={(_, node) => onNodeSelect?.(node.id)}
+        onEdgeClick={(_, edge) => onEdgeSelect?.(edge.id)}
+        onPaneClick={() => {
+          onNodeSelect?.(null);
+          onEdgeSelect?.(null);
+          onPaneClick?.();
+        }}
+        nodesConnectable={editable}
+        nodesDraggable={editable}
+        connectionMode={ConnectionMode.Loose}
+        elementsSelectable
+        fitView
+        fitViewOptions={{ padding: 0.24, maxZoom: 1.35 }}
+        minZoom={0.35}
+        maxZoom={2}
+      >
+        <Background
+          variant={BackgroundVariant.Dots}
+          gap={20}
+          size={1}
+          color="#202B37"
+        />
+        <Controls showInteractive={false} />
+        {showMiniMap && (
+          <MiniMap
+            className="hidden md:block"
+            nodeColor={(n) => {
+              const d = n.data as DeviceNodeData;
+              if (d?.status === 'failed') return '#E36F75';
+              if (d?.visualState === 'path') return '#64A6E8';
+              if (d?.visualState === 'current') return '#E7AC59';
+              return '#354454';
+            }}
+            maskColor="rgba(16, 21, 27, 0.78)"
+          />
+        )}
+      </ReactFlow>
+    </div>
+  );
+};
