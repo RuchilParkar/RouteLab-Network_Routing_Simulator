@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { Award, CheckCircle2, RotateCcw, XCircle } from 'lucide-react';
 import { NetworkCanvas } from '../components/network/NetworkCanvas';
+import { StatusBadge, SurfacePanel } from '../components/ui/WorkstationUI';
 import { CHALLENGES, type ChallengeItem } from '../data/challenges';
 import { useRouteLabStore } from '../store/useRouteLabStore';
 
@@ -24,6 +25,9 @@ export const Challenges: React.FC = () => {
     CHALLENGES.find((c) => c.id === activeId) ?? CHALLENGES[0];
 
   const totalScore = Object.values(quizScores).reduce((acc, v) => acc + v, 0);
+  const progressPct = Math.round(
+    (completedChallenges.length / CHALLENGES.length) * 100
+  );
 
   const selectChallenge = (id: string) => {
     setActiveId(id);
@@ -91,28 +95,50 @@ export const Challenges: React.FC = () => {
 
   return (
     <div className="space-y-4">
-      <div className="flex flex-wrap items-center justify-between gap-3 rounded-md border border-[#354454] bg-[#171F29] p-4">
-        <div>
-          <h1 className="text-base font-semibold text-[#E8EDF3]">
-            Routing challenges & quiz
-          </h1>
-          <p className="mt-0.5 text-xs text-[#A5B1BE]">
-            Test shortest-path tracing, Dijkstra step prediction, failure detection, and algorithm choices.
-          </p>
+      {/* Header & Progress Bar */}
+      <SurfacePanel className="p-4">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h1 className="text-base font-semibold text-[#252B36]">
+              Routing challenges & quiz
+            </h1>
+            <p className="mt-0.5 text-xs text-[#64748B]">
+              Test shortest-path tracing, Dijkstra step prediction, failure detection, and algorithm selection.
+            </p>
+          </div>
+          <div className="flex items-center gap-4 font-mono text-xs tabular-nums">
+            <span className="text-[#64748B]">
+              Score <strong className="text-[#456FE8]">{totalScore}</strong>
+            </span>
+            <span className="inline-flex items-center gap-1.5 text-[#252B36]">
+              <Award className="h-4 w-4 text-[#16A085]" strokeWidth={1.5} />
+              {completedChallenges.length} / {CHALLENGES.length} solved
+            </span>
+          </div>
         </div>
-        <div className="flex items-center gap-4 font-mono text-xs tabular-nums">
-          <span className="text-[#A5B1BE]">
-            Score <strong className="text-[#64A6E8]">{totalScore}</strong>
-          </span>
-          <span className="inline-flex items-center gap-1.5 text-[#E8EDF3]">
-            <Award className="h-4 w-4 text-[#39B8A5]" strokeWidth={1.5} />
-            {completedChallenges.length} / {CHALLENGES.length} solved
-          </span>
+        <div className="mt-3 h-1.5 w-full overflow-hidden rounded bg-[#E8EBF0]">
+          <div
+            className="h-full bg-[#16A085] transition-[width] duration-200"
+            style={{ width: `${progressPct}%` }}
+          />
         </div>
-      </div>
+      </SurfacePanel>
+
+      {/* Completion Summary */}
+      {completedChallenges.length === CHALLENGES.length && (
+        <SurfacePanel className="border-[#16A085]/40 bg-[#ECFDF8] p-3.5 text-xs">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <span className="inline-flex items-center gap-2 font-medium text-[#117A65]">
+              <CheckCircle2 className="h-4 w-4" strokeWidth={1.5} />
+              All {CHALLENGES.length} routing challenges completed
+            </span>
+            <StatusBadge tone="success">Final score: {totalScore} pts</StatusBadge>
+          </div>
+        </SurfacePanel>
+      )}
 
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-12">
-        <aside className="divide-y divide-[#354454] overflow-hidden rounded-md border border-[#354454] bg-[#171F29] lg:col-span-4 lg:self-start">
+        <aside className="divide-y divide-[#E8EBF0] overflow-hidden rounded-lg border border-[#E8EBF0] bg-[#FFFFFF] lg:col-span-4 lg:self-start">
           {CHALLENGES.map((ch, idx) => {
             const done = completedChallenges.includes(ch.id);
             const active = ch.id === challenge.id;
@@ -122,22 +148,22 @@ export const Challenges: React.FC = () => {
                 onClick={() => selectChallenge(ch.id)}
                 className={`w-full px-3.5 py-3 text-left transition-colors ${
                   active
-                    ? 'border-l-2 border-l-[#64A6E8] bg-[#202B37]'
-                    : 'hover:bg-[#202B37]/60'
+                    ? 'border-l-2 border-l-[#456FE8] bg-[#EDF2FF]/60'
+                    : 'hover:bg-[#F7F8FA]'
                 }`}
               >
                 <div className="flex items-center justify-between">
-                  <span className="font-mono text-[11px] tabular-nums text-[#758496]">
+                  <span className="font-mono text-[11px] tabular-nums text-[#64748B]">
                     #{idx + 1} · {ch.difficulty}
                   </span>
                   {done && (
                     <CheckCircle2
-                      className="h-3.5 w-3.5 text-[#65BB91]"
+                      className="h-3.5 w-3.5 text-[#16A085]"
                       strokeWidth={1.5}
                     />
                   )}
                 </div>
-                <div className="mt-0.5 text-xs font-medium text-[#E8EDF3]">
+                <div className="mt-0.5 text-xs font-medium text-[#252B36]">
                   {ch.title}
                 </div>
               </button>
@@ -145,17 +171,15 @@ export const Challenges: React.FC = () => {
           })}
         </aside>
 
-        <section className="space-y-4 rounded-md border border-[#354454] bg-[#171F29] p-4 lg:col-span-8">
-          <div className="flex items-center justify-between">
-            <h2 className="text-sm font-semibold text-[#E8EDF3]">
+        <SurfacePanel className="space-y-4 p-4 lg:col-span-8">
+          <div className="flex items-center justify-between gap-2">
+            <h2 className="text-sm font-semibold text-[#252B36]">
               {challenge.title}
             </h2>
-            <span className="font-mono text-[11px] text-[#758496]">
-              {challenge.difficulty}
-            </span>
+            <StatusBadge tone="neutral">{challenge.difficulty}</StatusBadge>
           </div>
 
-          <p className="text-xs leading-relaxed text-[#A5B1BE]">
+          <p className="text-xs leading-relaxed text-[#64748B]">
             {challenge.prompt}
           </p>
 
@@ -175,10 +199,10 @@ export const Challenges: React.FC = () => {
 
           {challenge.kind === 'manual-path' ? (
             <div className="space-y-2">
-              <div className="flex flex-wrap items-center justify-between gap-2 rounded border border-[#354454] bg-[#10151B] px-3 py-2 text-xs">
+              <div className="flex flex-wrap items-center justify-between gap-2 rounded-md border border-[#E8EBF0] bg-[#F7F8FA] px-3 py-2 text-xs">
                 <div>
-                  <span className="mr-2 text-[#758496]">Your path:</span>
-                  <span className="font-mono font-medium text-[#64A6E8]">
+                  <span className="mr-2 text-[#64748B]">Your path:</span>
+                  <span className="font-mono font-medium text-[#456FE8]">
                     {manualPath.length > 0
                       ? manualPath.join(' → ')
                       : 'Click nodes on the graph starting from A'}
@@ -190,13 +214,13 @@ export const Challenges: React.FC = () => {
                     setManualHint(null);
                     setSubmitted(false);
                   }}
-                  className="inline-flex items-center gap-1 text-[#A5B1BE] transition-colors hover:text-[#E8EDF3]"
+                  className="inline-flex items-center gap-1 text-[#64748B] transition-colors hover:text-[#252B36]"
                 >
                   <RotateCcw className="h-3.5 w-3.5" strokeWidth={1.5} /> Clear
                 </button>
               </div>
               {manualHint && (
-                <div className="rounded border border-[#E7AC59]/50 bg-[#27231A] px-3 py-2 text-xs text-[#E8EDF3]">
+                <div className="rounded-md border border-[#D99A35]/40 bg-[#FEF8EC] px-3 py-2 text-xs text-[#A46B13]">
                   {manualHint}
                 </div>
               )}
@@ -206,15 +230,15 @@ export const Challenges: React.FC = () => {
               {challenge.options?.map((opt) => {
                 const isSelected = selectedOption === opt.id;
                 let cls =
-                  'border-[#354454] bg-[#10151B] text-[#A5B1BE] hover:border-[#64A6E8]/60 hover:text-[#E8EDF3]';
+                  'border-[#E8EBF0] bg-[#F7F8FA] text-[#64748B] hover:border-[#D9DEE7] hover:text-[#252B36]';
                 if (submitted) {
                   if (opt.id === challenge.correctOptionId) {
-                    cls = 'border-[#65BB91] bg-[#182824] text-[#E8EDF3]';
+                    cls = 'border-[#16A085] bg-[#ECFDF8] font-medium text-[#117A65]';
                   } else if (isSelected) {
-                    cls = 'border-[#E36F75] bg-[#281A1E] text-[#E8EDF3]';
+                    cls = 'border-[#DC626B] bg-[#FEF2F3] font-medium text-[#BE3B46]';
                   }
                 } else if (isSelected) {
-                  cls = 'border-[#64A6E8] bg-[#202B37] text-[#E8EDF3]';
+                  cls = 'border-[#456FE8] bg-[#EDF2FF] font-medium text-[#355DD0]';
                 }
 
                 return (
@@ -222,7 +246,7 @@ export const Challenges: React.FC = () => {
                     key={opt.id}
                     disabled={submitted}
                     onClick={() => setSelectedOption(opt.id)}
-                    className={`rounded border p-3 text-left text-xs transition-colors ${cls}`}
+                    className={`rounded-md border p-3 text-left text-xs transition-colors ${cls}`}
                   >
                     {opt.label}
                   </button>
@@ -240,14 +264,14 @@ export const Challenges: React.FC = () => {
                   ? manualPath.length < 2
                   : !selectedOption)
               }
-              className="h-8 rounded bg-[#64A6E8] px-3.5 text-xs font-medium text-[#0D1620] transition-colors hover:bg-[#7BB4ED] disabled:opacity-40"
+              className="h-8 rounded-md bg-[#456FE8] px-3.5 text-xs font-medium text-white transition-colors hover:bg-[#355DD0] disabled:opacity-40"
             >
               Check answer
             </button>
             {submitted && (
               <button
                 onClick={() => selectChallenge(challenge.id)}
-                className="h-8 rounded border border-[#354454] bg-[#202B37] px-3 text-xs font-medium text-[#A5B1BE] transition-colors hover:text-[#E8EDF3]"
+                className="h-8 rounded-md border border-[#D9DEE7] bg-[#FFFFFF] px-3 text-xs font-medium text-[#64748B] transition-colors hover:bg-[#F1F3F6] hover:text-[#252B36]"
               >
                 Try again
               </button>
@@ -256,10 +280,10 @@ export const Challenges: React.FC = () => {
 
           {submitted && (
             <div
-              className={`flex items-start gap-2 rounded border p-3 text-xs ${
+              className={`flex items-start gap-2 rounded-md border p-3 text-xs ${
                 isCorrect
-                  ? 'border-[#65BB91]/50 bg-[#182824] text-[#65BB91]'
-                  : 'border-[#E36F75]/50 bg-[#281A1E] text-[#E36F75]'
+                  ? 'border-[#16A085]/35 bg-[#ECFDF8] text-[#117A65]'
+                  : 'border-[#DC626B]/35 bg-[#FEF2F3] text-[#BE3B46]'
               }`}
             >
               {isCorrect ? (
@@ -277,11 +301,11 @@ export const Challenges: React.FC = () => {
                 <div className="font-medium">
                   {isCorrect ? 'Correct' : 'Not quite'}
                 </div>
-                <p className="mt-0.5 text-[#A5B1BE]">{challenge.explanation}</p>
+                <p className="mt-0.5 text-[#64748B]">{challenge.explanation}</p>
               </div>
             </div>
           )}
-        </section>
+        </SurfacePanel>
       </div>
     </div>
   );

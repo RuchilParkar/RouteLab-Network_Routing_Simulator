@@ -17,7 +17,7 @@ export interface WeightedEdgeData extends Record<string, unknown> {
   altColor?: string;
 }
 
-export const WeightedEdge: React.FC<EdgeProps> = ({
+export const WeightedEdge: React.FC<EdgeProps> = React.memo(({
   id,
   sourceX,
   sourceY,
@@ -38,30 +38,30 @@ export const WeightedEdge: React.FC<EdgeProps> = ({
   const isFailed = d.status === 'failed' || d.visualState === 'failed';
   const isDisabled = d.status === 'disabled' || d.visualState === 'disabled';
 
-  let stroke = '#485A6E';
-  let strokeWidth = 2;
+  let stroke = '#94A3B8';
+  let strokeWidth = 1.75;
   let strokeDasharray: string | undefined;
 
   if (isFailed) {
-    stroke = '#E36F75';
-    strokeWidth = 2.25;
+    stroke = '#DC626B';
+    strokeWidth = 2;
     strokeDasharray = '6 4';
   } else if (isDisabled) {
-    stroke = '#273544';
+    stroke = '#CBD5E1';
     strokeWidth = 1.5;
     strokeDasharray = '3 4';
   } else if (d.visualState === 'path') {
-    stroke = '#64A6E8';
-    strokeWidth = 3.25;
+    stroke = '#456FE8';
+    strokeWidth = 3;
   } else if (d.visualState === 'alt' && d.altColor) {
     stroke = d.altColor;
-    strokeWidth = 3;
-  } else if (d.visualState === 'exploring') {
-    stroke = '#E7AC59';
-    strokeWidth = 3;
-  } else if (selected) {
-    stroke = '#E8EDF3';
     strokeWidth = 2.75;
+  } else if (d.visualState === 'exploring') {
+    stroke = '#D99A35';
+    strokeWidth = 2.75;
+  } else if (selected) {
+    stroke = '#456FE8';
+    strokeWidth = 2.5;
   }
 
   return (
@@ -87,16 +87,16 @@ export const WeightedEdge: React.FC<EdgeProps> = ({
           }}
           className={`nodrag nopan rounded border px-1.5 py-0.5 font-mono text-[11px] font-medium tabular-nums transition-colors duration-150 ${
             isFailed
-              ? 'border-[#E36F75] bg-[#281A1E] text-[#E36F75] line-through'
+              ? 'border-[#DC626B]/45 bg-[#FEF2F3] text-[#BE3B46] line-through'
               : isDisabled
-                ? 'border-[#354454] bg-[#10151B] text-[#758496]'
+                ? 'border-[#E8EBF0] bg-[#F1F3F6] text-[#94A3B8]'
                 : d.visualState === 'path'
-                  ? 'border-[#64A6E8] bg-[#1B2A3A] text-[#E8EDF3]'
+                  ? 'border-[#456FE8] bg-[#EDF2FF] text-[#355DD0]'
                   : d.visualState === 'exploring'
-                    ? 'border-[#E7AC59] bg-[#27231A] text-[#E8EDF3]'
+                    ? 'border-[#D99A35] bg-[#FEF8EC] text-[#A46B13]'
                     : selected
-                      ? 'border-[#E8EDF3] bg-[#273544] text-[#E8EDF3]'
-                      : 'border-[#354454] bg-[#171F29] text-[#A5B1BE]'
+                      ? 'border-[#456FE8] bg-[#EDF2FF] text-[#355DD0]'
+                      : 'border-[#D9DEE7] bg-[#FFFFFF] text-[#252B36]'
           }`}
         >
           {d.weight}
@@ -104,4 +104,5 @@ export const WeightedEdge: React.FC<EdgeProps> = ({
       </EdgeLabelRenderer>
     </>
   );
-};
+});
+WeightedEdge.displayName = 'WeightedEdge';

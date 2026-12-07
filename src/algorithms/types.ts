@@ -62,6 +62,23 @@ export function validateEndpoints(
   source: string,
   destination: string
 ): SimulationResult | null {
+  if (!Array.isArray(nodes) || nodes.length === 0) {
+    return {
+      algorithm,
+      source,
+      destination,
+      path: [],
+      totalCost: Infinity,
+      hopCount: 0,
+      visitedNodes: [],
+      exploredEdges: [],
+      executionSteps: [],
+      executionTimeMs: 0,
+      status: 'invalid-input',
+      errorMessage: 'Topology has no nodes.',
+    };
+  }
+
   const srcNode = nodes.find((n) => n.id === source);
   const dstNode = nodes.find((n) => n.id === destination);
 

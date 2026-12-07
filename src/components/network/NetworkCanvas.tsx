@@ -1,4 +1,4 @@
-import React, { useCallback, useMemo } from 'react';
+import React, { useCallback, useEffect, useMemo } from 'react';
 import {
   Background,
   BackgroundVariant,
@@ -11,6 +11,7 @@ import {
   type Node,
   type OnNodesChange,
   ReactFlow,
+  useReactFlow,
 } from '@xyflow/react';
 import type { NetworkEdge, NetworkNode } from '../../types/network';
 import { DeviceNode, type DeviceNodeData } from './DeviceNode';
@@ -33,9 +34,12 @@ export interface NetworkCanvasProps {
   highlightedAltColor?: string;
   tentativeDistances?: Record<string, number>;
   packetNodeId?: string | null;
+  // View / interaction triggers
+  fitViewTrigger?: number;
   // Callbacks
   onNodeSelect?: (nodeId: string | null) => void;
   onEdgeSelect?: (edgeId: string | null) => void;
+  onNodeDragStart?: () => void;
   onNodePositionChange?: (nodeId: string, pos: { x: number; y: number }) => void;
   onConnectNodes?: (source: string, target: string) => void;
   onPaneClick?: () => void;
@@ -51,7 +55,21 @@ const edgeTypes = {
   weighted: WeightedEdge,
 };
 
-export const NetworkCanvas: React.FC<NetworkCanvasProps> = ({
+const FIT_VIEW_OPTIONS = { padding: 0.22, maxZoom: 1.35 } as const;
+
+const FitViewSync: React.FC<{ trigger: number }> = ({ trigger }) => {
+  const { fitView } = useReactFlow();
+  useEffect(() => {
+    if (trigger <= 0) return;
+    const frame = window.requestAnimationFrame(() => {
+      void fitView({ padding: 0.22, maxZoom: 1.35, duration: 220 });
+    });
+    return () => window.cancelAnimationFrame(frame);
+  }, [trigger, fitView]);
+  return null;
+};
+
+export const NetworkCanvas: React.FC<NetworkCanvasProps> = React.memo(({
   nodes,
   edges,
   editable = false,
@@ -67,8 +85,10 @@ export const NetworkCanvas: React.FC<NetworkCanvasProps> = ({
   highlightedAltColor,
   tentativeDistances,
   packetNodeId,
+  fitViewTrigger = 0,
   onNodeSelect,
   onEdgeSelect,
+  onNodeDragStart,
   onNodePositionChange,
   onConnectNodes,
   onPaneClick,
@@ -168,7 +188,14 @@ export const NetworkCanvas: React.FC<NetworkCanvasProps> = ({
           markerEnd: e.directed
             ? {
                 type: MarkerType.ArrowClosed,
-                color: visualState === 'path' ? '#64A6E8' : '#758496',
+                color:
+                  visualState === 'failed'
+                    ? '#DC626B'
+                    : visualState === 'path'
+                      ? '#456FE8'
+                      : visualState === 'exploring'
+                        ? '#D99A35'
+                        : '#64748B',
               }
             : undefined,
           data: {
@@ -209,7 +236,7 @@ export const NetworkCanvas: React.FC<NetworkCanvasProps> = ({
 
   return (
     <div
-      className={`w-full overflow-hidden rounded-md border border-[#354454] bg-[#10151B] ${className}`}
+      className={`w-full overflow-hidden rounded-lg border border-[#E8EBF0] bg-[#F7F8FA] ${className}`}
     >
       <ReactFlow
         nodes={flowNodes}
@@ -217,6 +244,9 @@ export const NetworkCanvas: React.FC<NetworkCanvasProps> = ({
         nodeTypes={nodeTypes}
         edgeTypes={edgeTypes}
         onNodesChange={handleNodesChange}
+        onNodeDragStart={() => {
+          if (editable) onNodeDragStart?.();
+        }}
         onConnect={handleConnect}
         onNodeClick={(_, node) => onNodeSelect?.(node.id)}
         onEdgeClick={(_, edge) => onEdgeSelect?.(edge.id)}
@@ -230,15 +260,16 @@ export const NetworkCanvas: React.FC<NetworkCanvasProps> = ({
         connectionMode={ConnectionMode.Loose}
         elementsSelectable
         fitView
-        fitViewOptions={{ padding: 0.24, maxZoom: 1.35 }}
+        fitViewOptions={FIT_VIEW_OPTIONS}
         minZoom={0.35}
         maxZoom={2}
       >
+        <FitViewSync trigger={fitViewTrigger} />
         <Background
           variant={BackgroundVariant.Dots}
           gap={20}
-          size={1}
-          color="#202B37"
+          size={1.2}
+          color="#D9DEE7"
         />
         <Controls showInteractive={false} />
         {showMiniMap && (
@@ -246,15 +277,17 @@ export const NetworkCanvas: React.FC<NetworkCanvasProps> = ({
             className="hidden md:block"
             nodeColor={(n) => {
               const d = n.data as DeviceNodeData;
-              if (d?.status === 'failed') return '#E36F75';
-              if (d?.visualState === 'path') return '#64A6E8';
-              if (d?.visualState === 'current') return '#E7AC59';
-              return '#354454';
+              if (d?.status === 'failed') return '#DC626B';
+              if (d?.visualState === 'path') return '#456FE8';
+              if (d?.visualState === 'current') return '#D99A35';
+              if (d?.visualState === 'visited') return '#16A085';
+              return '#D9DEE7';
             }}
-            maskColor="rgba(16, 21, 27, 0.78)"
+            maskColor="rgba(241, 243, 246, 0.72)"
           />
         )}
       </ReactFlow>
     </div>
   );
-};
+});
+NetworkCanvas.displayName = 'NetworkCanvas';

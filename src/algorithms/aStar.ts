@@ -21,6 +21,14 @@ function computeAdmissibleScale(
     const u = nodeMap.get(e.source);
     const v = nodeMap.get(e.target);
     if (!u || !v) continue;
+    if (
+      !Number.isFinite(u.position?.x) ||
+      !Number.isFinite(u.position?.y) ||
+      !Number.isFinite(v.position?.x) ||
+      !Number.isFinite(v.position?.y)
+    ) {
+      continue;
+    }
     const dx = Math.abs(u.position.x - v.position.x);
     const dy = Math.abs(u.position.y - v.position.y);
     const pxDist = mode === 'manhattan' ? dx + dy : Math.hypot(dx, dy);
@@ -38,6 +46,14 @@ function computeHeuristic(
   scale: number
 ): number {
   if (mode === 'zero' || scale === 0) return 0;
+  if (
+    !Number.isFinite(a.position?.x) ||
+    !Number.isFinite(a.position?.y) ||
+    !Number.isFinite(b.position?.x) ||
+    !Number.isFinite(b.position?.y)
+  ) {
+    return 0;
+  }
   const dx = Math.abs(a.position.x - b.position.x);
   const dy = Math.abs(a.position.y - b.position.y);
   const raw = mode === 'manhattan' ? dx + dy : Math.hypot(dx, dy);

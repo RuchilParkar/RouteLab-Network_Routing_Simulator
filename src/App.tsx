@@ -1,9 +1,19 @@
-import { lazy, Suspense, useState } from 'react';
+import { lazy, Suspense, useCallback, useState } from 'react';
 import { ReactFlowProvider } from '@xyflow/react';
 import { MotionConfig } from 'framer-motion';
-import { type AppRoute, TopBar } from './components/layout/TopBar';
+import {
+  type AppRoute,
+  WorkstationShell,
+} from './components/layout/WorkstationShell';
+import { ErrorBoundary } from './components/ui/ErrorBoundary';
+import { ToastContainer } from './components/ui/ToastBanner';
+import type { SimulatorLaunchMode } from './pages/Dashboard';
 import { useRouteLabStore } from './store/useRouteLabStore';
+import { loadSessionState, saveSessionState } from './utils/storage';
 
+const Dashboard = lazy(() =>
+  import('./pages/Dashboard').then((m) => ({ default: m.Dashboard }))
+);
 const Simulator = lazy(() =>
   import('./pages/Simulator').then((m) => ({ default: m.Simulator }))
 );
@@ -15,22 +25,55 @@ const Compare = lazy(() =>
 const Learn = lazy(() =>
   import('./pages/Learn').then((m) => ({ default: m.Learn }))
 );
-const Quiz = lazy(() =>
+const Challenges = lazy(() =>
   import('./pages/Challenges').then((m) => ({ default: m.Challenges }))
+);
+const Quiz = lazy(() =>
+  import('./pages/Quiz').then((m) => ({ default: m.Quiz }))
 );
 
 export function App() {
-  const [route, setRoute] = useState<AppRoute>('simulator');
+  const initialSession = loadSessionState();
+  const [route, setRouteState] = useState<AppRoute>(initialSession.activeRoute);
+  const [simulatorMode, setSimulatorModeState] = useState<SimulatorLaunchMode>(
+    initialSession.simulatorMode
+  );
   const setSelectedAlgorithm = useRouteLabStore((s) => s.setSelectedAlgorithm);
   const activeTopologyId = useRouteLabStore((s) => s.activeTopologyId);
 
+  const setRoute = useCallback((next: AppRoute) => {
+    setRouteState(next);
+    saveSessionState({ activeRoute: next });
+  }, []);
+
+  const setSimulatorMode = useCallback((next: SimulatorLaunchMode) => {
+    setSimulatorModeState(next);
+    saveSessionState({ simulatorMode: next });
+  }, []);
+
   const renderPage = () => {
     switch (route) {
+      case 'dashboard':
+        return (
+          <Dashboard
+            onLaunchSimulator={(opts) => {
+              if (opts?.mode) setSimulatorMode(opts.mode);
+              if (opts?.algorithm) setSelectedAlgorithm(opts.algorithm);
+              setRoute('simulator');
+            }}
+            onNavigateCompare={() => setRoute('compare')}
+            onNavigateLearn={() => setRoute('learn')}
+            onNavigateChallenges={() => setRoute('challenges')}
+            onNavigateQuiz={() => setRoute('quiz')}
+          />
+        );
       case 'simulator':
-        return <Simulator />;
+        return (
+          <Simulator mode={simulatorMode} onModeChange={setSimulatorMode} />
+        );
       case 'compare':
         return (
-          <div className="mx-auto max-w-[1280px] p-4 lg:p-5">
+          <div className="mx-auto max-w-[1360px] p-4 sm:p-6">
             <Compare key={activeTopologyId} />
           </div>
         );
@@ -39,38 +82,41 @@ export function App() {
           <Learn
             onOpenInSimulator={(id) => {
               setSelectedAlgorithm(id);
+              setSimulatorMode('simulate');
               setRoute('simulator');
             }}
           />
         );
-      case 'quiz':
+      case 'challenges':
         return (
-          <div className="mx-auto max-w-[1280px] p-4 lg:p-5">
-            <Quiz />
+          <div className="mx-auto max-w-[1360px] p-4 sm:p-6">
+            <Challenges />
           </div>
         );
+      case 'quiz':
+        return <Quiz />;
     }
   };
 
   return (
-    <MotionConfig reducedMotion="user">
-      <ReactFlowProvider>
-        <div className="flex min-h-screen flex-col bg-[#10151B] text-[#E8EDF3]">
-          <TopBar activeRoute={route} onNavigate={setRoute} />
-          <main className="flex-1">
+    <ErrorBoundary>
+      <MotionConfig reducedMotion="user">
+        <ReactFlowProvider>
+          <WorkstationShell activeRoute={route} onNavigate={setRoute}>
             <Suspense
               fallback={
-                <div className="flex h-64 items-center justify-center text-xs text-[#758496]">
-                  Loading...
+                <div className="flex h-64 items-center justify-center font-mono text-xs text-[#64748B]">
+                  Loading workstation module...
                 </div>
               }
             >
               {renderPage()}
             </Suspense>
-          </main>
-        </div>
-      </ReactFlowProvider>
-    </MotionConfig>
+          </WorkstationShell>
+          <ToastContainer />
+        </ReactFlowProvider>
+      </MotionConfig>
+    </ErrorBoundary>
   );
 }
 
