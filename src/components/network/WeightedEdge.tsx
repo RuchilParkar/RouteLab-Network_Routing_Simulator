@@ -13,6 +13,7 @@ export interface WeightedEdgeData extends Record<string, unknown> {
   bandwidth?: number;
   status: EdgeStatus;
   directed?: boolean;
+  showWeight?: boolean;
   visualState?: 'idle' | 'exploring' | 'path' | 'failed' | 'disabled' | 'alt';
   altColor?: string;
 }
@@ -78,30 +79,32 @@ export const WeightedEdge: React.FC<EdgeProps> = React.memo(({
             'stroke 160ms cubic-bezier(0.22, 1, 0.36, 1), stroke-width 160ms cubic-bezier(0.22, 1, 0.36, 1)',
         }}
       />
-      <EdgeLabelRenderer>
-        <div
-          style={{
-            position: 'absolute',
-            transform: `translate(-50%, -50%) translate(${labelX}px,${labelY}px)`,
-            pointerEvents: 'none',
-          }}
-          className={`nodrag nopan rounded border px-1.5 py-0.5 font-mono text-[11px] font-medium tabular-nums transition-colors duration-150 ${
-            isFailed
-              ? 'border-[#DC626B]/45 bg-[#FEF2F3] text-[#BE3B46] line-through'
-              : isDisabled
-                ? 'border-[#E8EBF0] bg-[#F1F3F6] text-[#94A3B8]'
-                : d.visualState === 'path'
-                  ? 'border-[#456FE8] bg-[#EDF2FF] text-[#355DD0]'
-                  : d.visualState === 'exploring'
-                    ? 'border-[#D99A35] bg-[#FEF8EC] text-[#A46B13]'
-                    : selected
-                      ? 'border-[#456FE8] bg-[#EDF2FF] text-[#355DD0]'
-                      : 'border-[#D9DEE7] bg-[#FFFFFF] text-[#252B36]'
-          }`}
-        >
-          {d.weight}
-        </div>
-      </EdgeLabelRenderer>
+      {d.showWeight !== false && (
+        <EdgeLabelRenderer>
+          <div
+            style={{
+              position: 'absolute',
+              transform: `translate(-50%, -50%) translate(${labelX}px,${labelY}px)`,
+              pointerEvents: 'none',
+            }}
+            className={`nodrag nopan rounded border px-1.5 py-0.5 font-mono text-[11px] font-medium tabular-nums transition-colors duration-150 ${
+              isFailed
+                ? 'border-[#DC626B]/45 bg-[#FEF2F3] text-[#BE3B46] line-through'
+                : isDisabled
+                  ? 'border-[#E8EBF0] bg-[#F1F3F6] text-[#94A3B8]'
+                  : d.visualState === 'path'
+                    ? 'border-[#456FE8] bg-[#EDF2FF] text-[#355DD0]'
+                    : d.visualState === 'exploring'
+                      ? 'border-[#D99A35] bg-[#FEF8EC] text-[#A46B13]'
+                      : selected
+                        ? 'border-[#456FE8] bg-[#EDF2FF] text-[#355DD0]'
+                        : 'border-[#D9DEE7] bg-[#FFFFFF] text-[#252B36]'
+            }`}
+          >
+            {d.weight}
+          </div>
+        </EdgeLabelRenderer>
+      )}
     </>
   );
 });

@@ -36,6 +36,7 @@ export interface NetworkCanvasProps {
   packetNodeId?: string | null;
   // View / interaction triggers
   fitViewTrigger?: number;
+  showEdgeWeights?: boolean;
   // Callbacks
   onNodeSelect?: (nodeId: string | null) => void;
   onEdgeSelect?: (edgeId: string | null) => void;
@@ -86,6 +87,7 @@ export const NetworkCanvas: React.FC<NetworkCanvasProps> = React.memo(({
   tentativeDistances,
   packetNodeId,
   fitViewTrigger = 0,
+  showEdgeWeights = true,
   onNodeSelect,
   onEdgeSelect,
   onNodeDragStart,
@@ -204,12 +206,13 @@ export const NetworkCanvas: React.FC<NetworkCanvasProps> = React.memo(({
             bandwidth: e.bandwidth,
             status: e.status,
             directed: e.directed,
+            showWeight: showEdgeWeights,
             visualState,
             altColor: highlightedAltColor,
           },
         };
       }),
-    [edges, pathEdgeSet, activeEdgeId, highlightedAltColor, selectedEdgeId]
+    [edges, pathEdgeSet, activeEdgeId, highlightedAltColor, selectedEdgeId, showEdgeWeights]
   );
 
   const handleNodesChange: OnNodesChange<Node<DeviceNodeData>> = useCallback(

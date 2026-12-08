@@ -4,6 +4,8 @@ import {
   CheckCircle2,
   Cpu,
   Download,
+  Eye,
+  EyeOff,
   FastForward,
   Image as ImageIcon,
   Keyboard,
@@ -95,9 +97,11 @@ export const Simulator: React.FC<SimulatorProps> = ({
   const sourceNodeId = useRouteLabStore((s) => s.sourceNodeId);
   const destinationNodeId = useRouteLabStore((s) => s.destinationNodeId);
   const selectedAlgorithm = useRouteLabStore((s) => s.selectedAlgorithm);
+  const showEdgeWeights = useRouteLabStore((s) => s.showEdgeWeights);
   const setSourceNodeId = useRouteLabStore((s) => s.setSourceNodeId);
   const setDestinationNodeId = useRouteLabStore((s) => s.setDestinationNodeId);
   const setSelectedAlgorithm = useRouteLabStore((s) => s.setSelectedAlgorithm);
+  const toggleShowEdgeWeights = useRouteLabStore((s) => s.toggleShowEdgeWeights);
 
   const fallbackTopo = useMemo(() => createSampleTopology(), []);
   const topo =
@@ -680,6 +684,7 @@ export const Simulator: React.FC<SimulatorProps> = ({
           }
           packetNodeId={mode === 'simulate' ? player.packetNodeId : null}
           fitViewTrigger={fitViewTrigger}
+          showEdgeWeights={showEdgeWeights}
           onNodeSelect={(id) => {
             if (mode === 'edit') {
               setSelectedNodeId(id);
@@ -1092,6 +1097,24 @@ export const Simulator: React.FC<SimulatorProps> = ({
             >
               <Maximize2 className="h-3.5 w-3.5" strokeWidth={1.6} />
               <span className="hidden sm:inline">Fit</span>
+            </button>
+            <button
+              onClick={toggleShowEdgeWeights}
+              aria-label="Toggle edge weights"
+              aria-pressed={showEdgeWeights}
+              title={showEdgeWeights ? 'Hide edge weight labels' : 'Show edge weight labels'}
+              className={`inline-flex h-7 items-center gap-1 rounded px-2 text-xs transition-colors ${
+                showEdgeWeights
+                  ? 'bg-[#EDF2FF] font-medium text-[#456FE8]'
+                  : 'text-[#64748B] hover:bg-[#F1F3F6] hover:text-[#252B36]'
+              }`}
+            >
+              {showEdgeWeights ? (
+                <Eye className="h-3.5 w-3.5" strokeWidth={1.6} />
+              ) : (
+                <EyeOff className="h-3.5 w-3.5" strokeWidth={1.6} />
+              )}
+              <span className="hidden sm:inline">Weights</span>
             </button>
             <button
               onClick={handleExportPng}

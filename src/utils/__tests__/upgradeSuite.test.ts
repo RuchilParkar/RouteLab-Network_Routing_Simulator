@@ -270,6 +270,34 @@ describe('Phase 1 — Reliability, Validation & Recovery', () => {
     useRouteLabStore.getState().selectTopology('user-saved-custom');
     expect(useRouteLabStore.getState().getActiveTopology().name).toBe('User Custom Backbone');
   });
+
+  it('toggles showEdgeWeights visibility state without altering graph edge weights or routing outputs', () => {
+    useRouteLabStore.getState().resetToSampleTopology();
+    expect(useRouteLabStore.getState().showEdgeWeights).toBe(true);
+
+    const beforeWeights = useRouteLabStore
+      .getState()
+      .getActiveTopology()
+      .edges.map((e) => e.weight);
+
+    useRouteLabStore.getState().toggleShowEdgeWeights();
+    expect(useRouteLabStore.getState().showEdgeWeights).toBe(false);
+    expect(loadSessionState().showEdgeWeights).toBe(false);
+
+    const topoHidden = useRouteLabStore.getState().getActiveTopology();
+    expect(topoHidden.edges.map((e) => e.weight)).toEqual(beforeWeights);
+
+    const dijkstraHidden = runAlgorithm('dijkstra', topoHidden.nodes, topoHidden.edges, 'n1', 'n6');
+    const astarHidden = runAlgorithm('a-star', topoHidden.nodes, topoHidden.edges, 'n1', 'n6');
+    expect(dijkstraHidden.status).toBe('found');
+    expect(dijkstraHidden.totalCost).toBe(9);
+    expect(astarHidden.status).toBe('found');
+    expect(astarHidden.totalCost).toBe(9);
+
+    useRouteLabStore.getState().setShowEdgeWeights(true);
+    expect(useRouteLabStore.getState().showEdgeWeights).toBe(true);
+    expect(loadSessionState().showEdgeWeights).toBe(true);
+  });
 });
 
 describe('Phase 2 & 3 — Undo/Redo, Shortcuts & Export/Import', () => {

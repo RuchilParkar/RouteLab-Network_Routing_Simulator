@@ -46,6 +46,7 @@ export interface PersistedSessionState {
   speedMs: number;
   stepIndex: number;
   hasActiveSimulation: boolean;
+  showEdgeWeights: boolean;
 }
 
 export const DEFAULT_SESSION_STATE: PersistedSessionState = {
@@ -59,6 +60,7 @@ export const DEFAULT_SESSION_STATE: PersistedSessionState = {
   speedMs: 650,
   stepIndex: 0,
   hasActiveSimulation: false,
+  showEdgeWeights: true,
 };
 
 function isValidNode(n: unknown): n is NetworkNode {
@@ -278,6 +280,10 @@ export function loadSessionState(): PersistedSessionState {
           ? p.stepIndex
           : 0,
       hasActiveSimulation: Boolean(p.hasActiveSimulation),
+      showEdgeWeights:
+        typeof p.showEdgeWeights === 'boolean'
+          ? p.showEdgeWeights
+          : DEFAULT_SESSION_STATE.showEdgeWeights,
     };
   } catch {
     return { ...DEFAULT_SESSION_STATE };

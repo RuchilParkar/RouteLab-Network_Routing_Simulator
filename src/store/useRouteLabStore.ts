@@ -79,6 +79,7 @@ interface RouteLabState {
   sourceNodeId: string;
   destinationNodeId: string;
   selectedAlgorithm: AlgorithmId;
+  showEdgeWeights: boolean;
   learningProgress: LearningProgress;
   historyByTopology: Record<string, TopologyHistory>;
 
@@ -120,10 +121,12 @@ interface RouteLabState {
 
   recoverAllComponents: () => void;
 
-  // Simulation target selection
+  // Simulation target selection & canvas display preferences
   setSourceNodeId: (id: string) => void;
   setDestinationNodeId: (id: string) => void;
   setSelectedAlgorithm: (algo: AlgorithmId) => void;
+  setShowEdgeWeights: (show: boolean) => void;
+  toggleShowEdgeWeights: () => void;
 
   // Learning progress
   markModuleCompleted: (algo: AlgorithmId) => void;
@@ -154,6 +157,7 @@ function initStoreState() {
     sourceNodeId: endpoints.sourceNodeId,
     destinationNodeId: endpoints.destinationNodeId,
     selectedAlgorithm: session.selectedAlgorithm,
+    showEdgeWeights: session.showEdgeWeights,
   };
 }
 
@@ -165,6 +169,7 @@ export const useRouteLabStore = create<RouteLabState>((set, get) => ({
   sourceNodeId: initial.sourceNodeId,
   destinationNodeId: initial.destinationNodeId,
   selectedAlgorithm: initial.selectedAlgorithm,
+  showEdgeWeights: initial.showEdgeWeights,
   learningProgress: loadLearningProgress(),
   historyByTopology: {},
 
@@ -683,6 +688,15 @@ export const useRouteLabStore = create<RouteLabState>((set, get) => ({
       hasActiveSimulation: false,
     });
     set({ selectedAlgorithm: algo });
+  },
+  setShowEdgeWeights: (show) => {
+    saveSessionState({ showEdgeWeights: show });
+    set({ showEdgeWeights: show });
+  },
+  toggleShowEdgeWeights: () => {
+    const next = !(get().showEdgeWeights ?? true);
+    saveSessionState({ showEdgeWeights: next });
+    set({ showEdgeWeights: next });
   },
 
   markModuleCompleted: (algo) => {
