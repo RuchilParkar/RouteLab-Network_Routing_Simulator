@@ -25,7 +25,7 @@ export type AppRoute =
 interface NavItem {
   id: AppRoute;
   label: string;
-  shortDesc: string;
+  pageTitle: string;
   icon: React.ComponentType<{ className?: string; strokeWidth?: number }>;
 }
 
@@ -33,37 +33,37 @@ const NAV_ITEMS: NavItem[] = [
   {
     id: 'dashboard',
     label: 'Dashboard',
-    shortDesc: 'Workstation overview',
+    pageTitle: 'Network Simulation Overview',
     icon: LayoutDashboard,
   },
   {
     id: 'simulator',
     label: 'Simulator',
-    shortDesc: 'Routing, edit & failure lab',
+    pageTitle: 'Interactive Topology Simulator',
     icon: Activity,
   },
   {
     id: 'compare',
     label: 'Compare',
-    shortDesc: 'Benchmark 6 algorithms',
+    pageTitle: 'Compare Routing Algorithms',
     icon: GitCompare,
   },
   {
     id: 'learn',
     label: 'Learn',
-    shortDesc: 'Guided modules & traces',
+    pageTitle: 'Routing Algorithm Guides',
     icon: BookOpen,
   },
   {
     id: 'challenges',
     label: 'Challenges',
-    shortDesc: 'Path & failure labs',
+    pageTitle: 'Hands-On Routing Challenges',
     icon: Award,
   },
   {
     id: 'quiz',
     label: 'Quiz',
-    shortDesc: '10–40 question assessment',
+    pageTitle: 'Routing & Algorithms Assessment',
     icon: HelpCircle,
   },
 ];
@@ -101,40 +101,30 @@ export const WorkstationShell: React.FC<WorkstationShellProps> = ({
   };
 
   return (
-    <div className="flex h-screen w-full overflow-hidden bg-[#F7F8FA] text-[#252B36]">
+    <div className="flex h-screen w-full overflow-hidden bg-[#F5F6F8] text-[#252B36]">
       {/* Desktop Collapsible White Sidebar */}
       <aside
         aria-label="Primary navigation"
-        className={`hidden md:flex shrink-0 flex-col border-r border-[#E8EBF0] bg-[#FFFFFF] transition-[width] duration-200 ${
+        className={`hidden md:flex shrink-0 flex-col border-r border-[#E5E7EB] bg-[#FFFFFF] transition-[width] duration-200 ${
           collapsed ? 'w-[64px]' : 'w-[224px]'
         }`}
       >
         {/* Brand Header */}
-        <div className="flex h-12 items-center justify-between border-b border-[#E8EBF0] px-3">
+        <div className="flex h-12 items-center justify-between border-b border-[#E5E7EB] px-3">
           <button
             onClick={() => handleSelectRoute('dashboard')}
-            title="RouteLab Dashboard"
+            title="RouteLab Overview"
             className="flex min-w-0 items-center gap-2.5 text-left"
           >
             <img
               src="/routelab-logo.jpg"
               alt="RouteLab"
-              className="h-7 w-7 shrink-0 rounded-md border border-[#E8EBF0] object-cover"
+              className="h-7 w-7 shrink-0 rounded-lg border border-[#E5E7EB] object-cover"
             />
             {!collapsed && (
-              <div className="min-w-0">
-                <div className="flex items-center gap-1.5">
-                  <span className="truncate text-sm font-semibold tracking-tight text-[#252B36]">
-                    RouteLab
-                  </span>
-                  <span className="rounded border border-[#456FE8]/20 bg-[#EDF2FF] px-1 font-mono text-[10px] font-medium text-[#456FE8]">
-                    2.1
-                  </span>
-                </div>
-                <div className="truncate text-[10px] text-[#64748B]">
-                  Routing Workstation
-                </div>
-              </div>
+              <span className="truncate text-sm font-semibold tracking-tight text-[#252B36]">
+                RouteLab
+              </span>
             )}
           </button>
 
@@ -143,7 +133,7 @@ export const WorkstationShell: React.FC<WorkstationShellProps> = ({
               onClick={() => setCollapsed(true)}
               aria-label="Collapse sidebar"
               title="Collapse sidebar"
-              className="flex h-7 w-7 shrink-0 items-center justify-center rounded-md text-[#64748B] transition-colors hover:bg-[#F1F3F6] hover:text-[#252B36]"
+              className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg text-[#667085] transition-colors duration-150 hover:bg-[#F5F6F8] hover:text-[#252B36]"
             >
               <PanelLeftClose className="h-4 w-4" strokeWidth={1.5} />
             </button>
@@ -160,22 +150,22 @@ export const WorkstationShell: React.FC<WorkstationShellProps> = ({
                 key={item.id}
                 onClick={() => handleSelectRoute(item.id)}
                 aria-current={active ? 'page' : undefined}
-                title={collapsed ? `${item.label} — ${item.shortDesc}` : item.shortDesc}
-                className={`group relative flex h-9 w-full items-center gap-2.5 rounded-md px-2.5 text-left text-xs transition-colors ${
+                title={collapsed ? item.pageTitle : undefined}
+                className={`group relative flex h-9 w-full items-center gap-2.5 rounded-lg px-2.5 text-left text-xs transition-colors duration-150 ${
                   active
-                    ? 'bg-[#EDF2FF] font-medium text-[#456FE8]'
-                    : 'text-[#64748B] hover:bg-[#F1F3F6] hover:text-[#252B36]'
+                    ? 'bg-[#EEF2FF] font-medium text-[#4F46E5]'
+                    : 'text-[#667085] hover:bg-[#F5F6F8] hover:text-[#252B36]'
                 }`}
               >
                 {active && (
                   <span
                     aria-hidden="true"
-                    className="absolute left-0 top-1.5 bottom-1.5 w-0.5 rounded-r bg-[#456FE8]"
+                    className="absolute left-0 top-1.5 bottom-1.5 w-0.5 rounded-r bg-[#4F46E5]"
                   />
                 )}
                 <Icon
                   className={`h-4 w-4 shrink-0 transition-colors ${
-                    active ? 'text-[#456FE8]' : 'text-[#64748B] group-hover:text-[#252B36]'
+                    active ? 'text-[#4F46E5]' : 'text-[#667085] group-hover:text-[#252B36]'
                   }`}
                   strokeWidth={1.5}
                 />
@@ -186,30 +176,30 @@ export const WorkstationShell: React.FC<WorkstationShellProps> = ({
         </nav>
 
         {/* Sidebar Footer */}
-        <div className="border-t border-[#E8EBF0] p-2">
+        <div className="border-t border-[#E5E7EB] p-2">
           {collapsed ? (
             <button
               onClick={() => setCollapsed(false)}
               aria-label="Expand sidebar"
               title="Expand sidebar"
-              className="flex h-8 w-full items-center justify-center rounded-md border border-[#E8EBF0] bg-[#F7F8FA] text-[#64748B] transition-colors hover:border-[#D9DEE7] hover:text-[#252B36]"
+              className="flex h-8 w-full items-center justify-center rounded-lg border border-[#E5E7EB] bg-[#F5F6F8] text-[#667085] transition-colors hover:border-[#D1D5DB] hover:text-[#252B36]"
             >
               <PanelLeftOpen className="h-4 w-4" strokeWidth={1.5} />
             </button>
           ) : (
-            <div className="rounded-md border border-[#E8EBF0] bg-[#F7F8FA] px-2.5 py-2 text-[11px]">
-              <div className="flex items-center justify-between text-[#64748B]">
-                <span>Active topology</span>
+            <div className="rounded-lg border border-[#E5E7EB] bg-[#F5F6F8] px-3 py-2 text-xs">
+              <div className="flex items-center justify-between gap-2">
+                <span className="truncate font-medium text-[#252B36]">
+                  {activeTopo.name}
+                </span>
                 <span
-                  className={`inline-block h-1.5 w-1.5 rounded-full ${
-                    downCount > 0 ? 'bg-[#D99A35]' : 'bg-[#16A085]'
+                  title={downCount > 0 ? `${downCount} component(s) failed` : 'All components active'}
+                  className={`inline-block h-2 w-2 shrink-0 rounded-full ${
+                    downCount > 0 ? 'bg-[#D97706]' : 'bg-[#16A34A]'
                   }`}
                 />
               </div>
-              <div className="mt-0.5 truncate font-medium text-[#252B36]">
-                {activeTopo.name}
-              </div>
-              <div className="mt-1 font-mono text-[10px] tabular-nums text-[#64748B]">
+              <div className="mt-0.5 text-[11px] tabular-nums text-[#667085]">
                 {activeTopo.nodes.length} nodes · {activeTopo.edges.length} links
                 {downCount > 0 ? ` · ${downCount} down` : ''}
               </div>
@@ -220,14 +210,14 @@ export const WorkstationShell: React.FC<WorkstationShellProps> = ({
 
       {/* Main Column */}
       <div className="flex min-w-0 flex-1 flex-col overflow-hidden">
-        {/* Top White Utility Header */}
-        <header className="flex h-12 w-full shrink-0 items-center justify-between gap-2 border-b border-[#E8EBF0] bg-[#FFFFFF] px-3 sm:px-4">
+        {/* Top Utility Header */}
+        <header className="flex h-12 w-full shrink-0 items-center justify-between gap-3 border-b border-[#E5E7EB] bg-[#FFFFFF] px-3 sm:px-5">
           <div className="flex min-w-0 items-center gap-2.5">
             <button
               onClick={() => setMobileMenuOpen((v) => !v)}
               aria-label={mobileMenuOpen ? 'Close navigation menu' : 'Open navigation menu'}
               aria-expanded={mobileMenuOpen}
-              className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-md border border-[#E8EBF0] bg-[#FFFFFF] text-[#64748B] hover:bg-[#F1F3F6] hover:text-[#252B36] md:hidden"
+              className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-[#E5E7EB] bg-[#FFFFFF] text-[#667085] hover:bg-[#F5F6F8] hover:text-[#252B36] md:hidden"
             >
               {mobileMenuOpen ? (
                 <X className="h-4 w-4" strokeWidth={1.5} />
@@ -243,37 +233,17 @@ export const WorkstationShell: React.FC<WorkstationShellProps> = ({
               <img
                 src="/routelab-logo.jpg"
                 alt="RouteLab"
-                className="h-6 w-6 rounded border border-[#E8EBF0] object-cover"
+                className="h-6 w-6 rounded-md border border-[#E5E7EB] object-cover"
               />
               <span className="text-xs font-semibold text-[#252B36]">RouteLab</span>
             </button>
 
-            <div className="hidden md:flex items-center gap-2.5 min-w-0">
-              <span className="text-xs font-semibold text-[#252B36]">
-                {activeNav.label}
-              </span>
-              <span className="text-[#D9DEE7]">/</span>
-              <span className="truncate text-xs text-[#64748B]">
-                {activeNav.shortDesc}
-              </span>
-            </div>
+            <h2 className="hidden truncate text-xs font-semibold text-[#252B36] md:block">
+              {activeNav.pageTitle}
+            </h2>
           </div>
 
           <div className="flex shrink-0 items-center gap-2">
-            <div className="hidden lg:flex items-center gap-1.5 rounded-md border border-[#E8EBF0] bg-[#F7F8FA] px-2 py-1 font-mono text-[11px] tabular-nums text-[#64748B]">
-              <span
-                className={`h-1.5 w-1.5 rounded-full ${
-                  downCount > 0 ? 'bg-[#D99A35]' : 'bg-[#16A085]'
-                }`}
-              />
-              <span>{activeTopo.nodes.length}N</span>
-              <span>·</span>
-              <span>{activeTopo.edges.length}E</span>
-              {downCount > 0 && (
-                <span className="text-[#A46B13]">· {downCount} down</span>
-              )}
-            </div>
-
             <label htmlFor="topbar-topology-select" className="sr-only">
               Active topology
             </label>
@@ -282,22 +252,22 @@ export const WorkstationShell: React.FC<WorkstationShellProps> = ({
               aria-label="Active topology"
               value={activeTopologyId}
               onChange={(e) => selectTopology(e.target.value)}
-              className="h-8 max-w-[140px] rounded-md border border-[#D9DEE7] bg-[#FFFFFF] px-2 text-xs text-[#252B36] transition-colors hover:border-[#94A3B8] sm:max-w-[240px]"
+              className="h-8 max-w-[155px] rounded-lg border border-[#D1D5DB] bg-[#FFFFFF] px-2.5 text-xs tabular-nums text-[#252B36] transition-colors hover:border-[#667085] sm:max-w-[260px]"
             >
               {topologies.map((t) => (
                 <option key={t.id} value={t.id} className="bg-[#FFFFFF] text-[#252B36]">
-                  {t.name} ({t.nodes.length}N/{t.edges.length}E)
+                  {t.name} ({t.nodes.length}N / {t.edges.length}E)
                 </option>
               ))}
             </select>
           </div>
         </header>
 
-        {/* White Mobile Navigation Drawer */}
+        {/* Mobile Navigation Drawer */}
         {mobileMenuOpen && (
           <nav
             aria-label="Mobile navigation"
-            className="border-b border-[#E8EBF0] bg-[#FFFFFF] p-2 md:hidden"
+            className="border-b border-[#E5E7EB] bg-[#FFFFFF] p-2.5 md:hidden"
           >
             <div className="grid grid-cols-2 gap-1.5 sm:grid-cols-3">
               {NAV_ITEMS.map((item) => {
@@ -308,15 +278,15 @@ export const WorkstationShell: React.FC<WorkstationShellProps> = ({
                     key={item.id}
                     onClick={() => handleSelectRoute(item.id)}
                     aria-current={active ? 'page' : undefined}
-                    className={`flex items-center gap-2 rounded-md border px-2.5 py-2 text-xs transition-colors ${
+                    className={`flex items-center gap-2 rounded-lg border px-2.5 py-2 text-xs transition-colors ${
                       active
-                        ? 'border-[#456FE8]/30 bg-[#EDF2FF] font-medium text-[#456FE8]'
-                        : 'border-[#E8EBF0] bg-[#F7F8FA] text-[#64748B] hover:bg-[#F1F3F6] hover:text-[#252B36]'
+                        ? 'border-[#4F46E5]/30 bg-[#EEF2FF] font-medium text-[#4F46E5]'
+                        : 'border-[#E5E7EB] bg-[#F5F6F8] text-[#667085] hover:bg-[#E5E7EB]/60 hover:text-[#252B36]'
                     }`}
                   >
                     <Icon
-                      className={`h-3.5 w-3.5 shrink-0 ${
-                        active ? 'text-[#456FE8]' : 'text-[#64748B]'
+                      className={`h-4 w-4 shrink-0 ${
+                        active ? 'text-[#4F46E5]' : 'text-[#667085]'
                       }`}
                       strokeWidth={1.5}
                     />
@@ -329,7 +299,7 @@ export const WorkstationShell: React.FC<WorkstationShellProps> = ({
         )}
 
         {/* Active Workspace View */}
-        <main className="min-h-0 flex-1 overflow-y-auto bg-[#F7F8FA]">{children}</main>
+        <main className="min-h-0 flex-1 overflow-y-auto bg-[#F5F6F8]">{children}</main>
       </div>
     </div>
   );

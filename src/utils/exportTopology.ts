@@ -94,11 +94,11 @@ export function renderTopologyToPngDataUrl(
   ctx.scale(scale, scale);
 
   // Background
-  ctx.fillStyle = '#F7F8FA';
+  ctx.fillStyle = '#F5F6F8';
   ctx.fillRect(0, 0, width, height);
 
   // Subtle dot grid
-  ctx.fillStyle = '#D9DEE7';
+  ctx.fillStyle = '#D1D5DB';
   for (let gx = 20; gx < width; gx += 20) {
     for (let gy = 20; gy < height; gy += 20) {
       ctx.beginPath();
@@ -113,7 +113,7 @@ export function renderTopologyToPngDataUrl(
   ctx.fillText(topology.name, 20, 26);
 
   if (options?.subtitle) {
-    ctx.fillStyle = '#64748B';
+    ctx.fillStyle = '#667085';
     ctx.font = '11px "JetBrains Mono", monospace';
     ctx.fillText(options.subtitle, 20, 44);
   }
@@ -152,17 +152,17 @@ export function renderTopologyToPngDataUrl(
     ctx.beginPath();
     if (isFailed) {
       ctx.setLineDash([6, 4]);
-      ctx.strokeStyle = '#DC626B';
+      ctx.strokeStyle = '#DC2626';
       ctx.lineWidth = 2;
     } else if (isDisabled) {
       ctx.setLineDash([3, 4]);
-      ctx.strokeStyle = '#CBD5E1';
+      ctx.strokeStyle = '#D1D5DB';
       ctx.lineWidth = 1.5;
     } else if (onPath) {
-      ctx.strokeStyle = '#456FE8';
+      ctx.strokeStyle = '#4F46E5';
       ctx.lineWidth = 3;
     } else {
-      ctx.strokeStyle = '#94A3B8';
+      ctx.strokeStyle = '#9CA3AF';
       ctx.lineWidth = 1.75;
     }
     ctx.moveTo(x1, y1);
@@ -190,15 +190,15 @@ export function renderTopologyToPngDataUrl(
     ctx.font = '500 11px "JetBrains Mono", monospace';
     const pillW = Math.max(22, ctx.measureText(wText).width + 10);
     const pillH = 18;
-    ctx.fillStyle = isFailed ? '#FEF2F3' : onPath ? '#EDF2FF' : '#FFFFFF';
-    ctx.strokeStyle = isFailed ? '#DC626B' : onPath ? '#456FE8' : '#D9DEE7';
+    ctx.fillStyle = isFailed ? '#FEF2F2' : onPath ? '#EEF2FF' : '#FFFFFF';
+    ctx.strokeStyle = isFailed ? '#DC2626' : onPath ? '#4F46E5' : '#D1D5DB';
     ctx.lineWidth = 1;
     ctx.beginPath();
     ctx.roundRect(mx - pillW / 2, my - pillH / 2, pillW, pillH, 4);
     ctx.fill();
     ctx.stroke();
 
-    ctx.fillStyle = isFailed ? '#BE3B46' : onPath ? '#355DD0' : '#252B36';
+    ctx.fillStyle = isFailed ? '#B91C1C' : onPath ? '#4338CA' : '#252B36';
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
     ctx.fillText(wText, mx, my + 0.5);
@@ -211,29 +211,29 @@ export function renderTopologyToPngDataUrl(
     const isFailed = node.status === 'failed';
     const onPath = !isFailed && pathNodeSet.has(node.id);
 
-    ctx.fillStyle = isFailed ? '#FEF4F5' : onPath ? '#EDF2FF' : '#FFFFFF';
-    ctx.strokeStyle = isFailed ? '#DC626B' : onPath ? '#456FE8' : '#D9DEE7';
+    ctx.fillStyle = isFailed ? '#FEF2F2' : onPath ? '#EEF2FF' : '#FFFFFF';
+    ctx.strokeStyle = isFailed ? '#DC2626' : onPath ? '#4F46E5' : '#D1D5DB';
     ctx.lineWidth = onPath || isFailed ? 1.5 : 1;
     ctx.beginPath();
-    ctx.roundRect(x, y, nodeW, nodeH, 8);
+    ctx.roundRect(x, y, nodeW, nodeH, 10);
     ctx.fill();
     ctx.stroke();
 
     // Header row
     ctx.textAlign = 'left';
     ctx.textBaseline = 'alphabetic';
-    ctx.fillStyle = '#64748B';
+    ctx.fillStyle = '#667085';
     ctx.font = '500 9.5px "JetBrains Mono", monospace';
     ctx.fillText(node.type.toUpperCase(), x + 12, y + 18);
 
     if (options?.sourceNodeId === node.id) {
-      ctx.fillStyle = '#456FE8';
+      ctx.fillStyle = '#4F46E5';
       ctx.fillText('SRC', x + nodeW - 34, y + 18);
     } else if (options?.destinationNodeId === node.id) {
-      ctx.fillStyle = '#117A65';
+      ctx.fillStyle = '#15803D';
       ctx.fillText('DST', x + nodeW - 34, y + 18);
     } else if (isFailed) {
-      ctx.fillStyle = '#BE3B46';
+      ctx.fillStyle = '#B91C1C';
       ctx.fillText('DOWN', x + nodeW - 40, y + 18);
     }
 
@@ -243,7 +243,7 @@ export function renderTopologyToPngDataUrl(
     ctx.fillText(node.label.slice(0, 18), x + 12, y + 40);
 
     // IP / subtitle
-    ctx.fillStyle = '#64748B';
+    ctx.fillStyle = '#667085';
     ctx.font = '10px "JetBrains Mono", monospace';
     ctx.fillText(node.metadata?.ip ?? node.status, x + 12, y + 55);
   }

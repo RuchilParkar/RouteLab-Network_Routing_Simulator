@@ -192,12 +192,12 @@ export const NetworkCanvas: React.FC<NetworkCanvasProps> = React.memo(({
                 type: MarkerType.ArrowClosed,
                 color:
                   visualState === 'failed'
-                    ? '#DC626B'
+                    ? '#DC2626'
                     : visualState === 'path'
-                      ? '#456FE8'
+                      ? '#4F46E5'
                       : visualState === 'exploring'
-                        ? '#D99A35'
-                        : '#64748B',
+                        ? '#D97706'
+                        : '#667085',
               }
             : undefined,
           data: {
@@ -239,7 +239,7 @@ export const NetworkCanvas: React.FC<NetworkCanvasProps> = React.memo(({
 
   return (
     <div
-      className={`w-full overflow-hidden rounded-lg border border-[#E8EBF0] bg-[#F7F8FA] ${className}`}
+      className={`w-full overflow-hidden rounded-xl border border-[#E5E7EB] bg-[#F5F6F8] ${className}`}
     >
       <ReactFlow
         nodes={flowNodes}
@@ -272,7 +272,7 @@ export const NetworkCanvas: React.FC<NetworkCanvasProps> = React.memo(({
           variant={BackgroundVariant.Dots}
           gap={20}
           size={1.2}
-          color="#D9DEE7"
+          color="#D1D5DB"
         />
         <Controls showInteractive={false} />
         {showMiniMap && (
@@ -280,13 +280,13 @@ export const NetworkCanvas: React.FC<NetworkCanvasProps> = React.memo(({
             className="hidden md:block"
             nodeColor={(n) => {
               const d = n.data as DeviceNodeData;
-              if (d?.status === 'failed') return '#DC626B';
-              if (d?.visualState === 'path') return '#456FE8';
-              if (d?.visualState === 'current') return '#D99A35';
-              if (d?.visualState === 'visited') return '#16A085';
-              return '#D9DEE7';
+              if (d?.status === 'failed') return '#DC2626';
+              if (d?.visualState === 'path') return '#4F46E5';
+              if (d?.visualState === 'current') return '#D97706';
+              if (d?.visualState === 'visited') return '#16A34A';
+              return '#D1D5DB';
             }}
-            maskColor="rgba(241, 243, 246, 0.72)"
+            maskColor="rgba(245, 246, 248, 0.72)"
           />
         )}
       </ReactFlow>

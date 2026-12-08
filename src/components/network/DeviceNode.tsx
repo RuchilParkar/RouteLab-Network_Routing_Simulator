@@ -48,74 +48,74 @@ export const DeviceNode: React.FC<NodeProps> = React.memo(({ data, selected }) =
   const isFailed = d.status === 'failed' || d.visualState === 'failed';
 
   let surfaceClass =
-    'border-[#D9DEE7] bg-[#FFFFFF] shadow-[0_1px_2px_rgba(15,23,42,0.04)]';
-  let iconClass = 'border-[#E8EBF0] bg-[#F7F8FA] text-[#64748B]';
-  let statusDot = isFailed ? 'bg-[#DC626B]' : 'bg-[#16A085]';
+    'border-[#D1D5DB] bg-[#FFFFFF]';
+  let iconClass = 'border-[#E5E7EB] bg-[#F5F6F8] text-[#667085]';
+  let statusDot = isFailed ? 'bg-[#DC2626]' : 'bg-[#16A34A]';
 
   if (isFailed) {
-    surfaceClass = 'border-[#DC626B] bg-[#FEF4F5]';
-    iconClass = 'border-[#DC626B]/30 bg-[#FFFFFF] text-[#DC626B]';
+    surfaceClass = 'border-[#DC2626] bg-[#FEF2F2]';
+    iconClass = 'border-[#DC2626]/25 bg-[#FFFFFF] text-[#DC2626]';
   } else if (d.visualState === 'current') {
-    surfaceClass = 'border-[#D99A35] bg-[#FFFDF7] ring-2 ring-[#D99A35]/20';
-    iconClass = 'border-[#D99A35]/35 bg-[#FEF8EC] text-[#B47814]';
-    statusDot = 'bg-[#D99A35]';
+    surfaceClass = 'border-[#D97706] bg-[#FFFBEB] ring-2 ring-[#D97706]/20';
+    iconClass = 'border-[#D97706]/30 bg-[#FFFFFF] text-[#B45309]';
+    statusDot = 'bg-[#D97706]';
   } else if (d.visualState === 'path') {
-    surfaceClass = 'border-[#456FE8] bg-[#EDF2FF] ring-1 ring-[#456FE8]/25';
-    iconClass = 'border-[#456FE8]/30 bg-[#FFFFFF] text-[#456FE8]';
-    statusDot = 'bg-[#456FE8]';
+    surfaceClass = 'border-[#4F46E5] bg-[#EEF2FF] ring-1 ring-[#4F46E5]/20';
+    iconClass = 'border-[#4F46E5]/25 bg-[#FFFFFF] text-[#4F46E5]';
+    statusDot = 'bg-[#4F46E5]';
   } else if (d.visualState === 'visited') {
-    surfaceClass = 'border-[#16A085]/70 bg-[#F2FBF9]';
-    iconClass = 'border-[#16A085]/30 bg-[#FFFFFF] text-[#16A085]';
-    statusDot = 'bg-[#16A085]';
+    surfaceClass = 'border-[#16A34A]/60 bg-[#F0FDF4]';
+    iconClass = 'border-[#16A34A]/25 bg-[#FFFFFF] text-[#15803D]';
+    statusDot = 'bg-[#16A34A]';
   } else if (d.visualState === 'frontier') {
-    surfaceClass = 'border-[#456FE8]/55 bg-[#F8FAFF]';
-    iconClass = 'border-[#456FE8]/25 bg-[#EDF2FF] text-[#456FE8]';
-    statusDot = 'bg-[#456FE8]';
+    surfaceClass = 'border-[#4F46E5]/45 bg-[#F8FAFF]';
+    iconClass = 'border-[#4F46E5]/20 bg-[#EEF2FF] text-[#4F46E5]';
+    statusDot = 'bg-[#4F46E5]';
   } else if (selected) {
-    surfaceClass = 'border-[#456FE8] bg-[#FFFFFF] ring-2 ring-[#456FE8]/20';
-    iconClass = 'border-[#456FE8]/30 bg-[#EDF2FF] text-[#456FE8]';
-    statusDot = 'bg-[#456FE8]';
+    surfaceClass = 'border-[#4F46E5] bg-[#FFFFFF] ring-2 ring-[#4F46E5]/20';
+    iconClass = 'border-[#4F46E5]/25 bg-[#EEF2FF] text-[#4F46E5]';
+    statusDot = 'bg-[#4F46E5]';
   }
 
   return (
     <div
       title={`${d.label} · ${deviceTypeLabel[d.deviceType]}${d.ip ? ` · ${d.ip}` : ''} · ${isFailed ? 'Failed' : 'Active'}`}
-      className={`relative min-w-[152px] rounded-lg border px-2.5 py-2 transition-colors duration-150 ${surfaceClass}`}
+      className={`relative min-w-[154px] rounded-xl border px-3 py-2.5 transition-colors duration-150 ${surfaceClass}`}
     >
       <Handle
         type="target"
         position={Position.Left}
-        className="!h-2.5 !w-2.5 !border-[#FFFFFF] !bg-[#456FE8]"
+        className="!h-2.5 !w-2.5 !border-[#FFFFFF] !bg-[#4F46E5]"
       />
       <Handle
         type="source"
         position={Position.Right}
-        className="!h-2.5 !w-2.5 !border-[#FFFFFF] !bg-[#16A085]"
+        className="!h-2.5 !w-2.5 !border-[#FFFFFF] !bg-[#16A34A]"
       />
 
-      {/* Micro Header Bar */}
-      <div className="mb-1.5 flex items-center justify-between gap-2 font-mono text-[10px]">
-        <div className="flex items-center gap-1">
+      {/* Header Row */}
+      <div className="mb-1.5 flex items-center justify-between gap-2 text-[10px]">
+        <div className="flex items-center gap-1.5">
           <span className={`h-1.5 w-1.5 rounded-full ${statusDot}`} />
-          <span className="text-[#64748B]">
+          <span className="font-medium tracking-wide text-[#667085]">
             {deviceTypeLabel[d.deviceType].toUpperCase()}
           </span>
         </div>
 
-        <div className="flex items-center gap-1 font-medium">
+        <div className="flex items-center gap-1 font-mono font-medium">
           {d.isSource && (
-            <span className="rounded border border-[#456FE8]/25 bg-[#EDF2FF] px-1 text-[#456FE8]">
+            <span className="rounded border border-[#4F46E5]/20 bg-[#EEF2FF] px-1 text-[#4338CA]">
               SRC
             </span>
           )}
           {d.isDestination && (
-            <span className="rounded border border-[#16A085]/25 bg-[#ECFDF8] px-1 text-[#117A65]">
+            <span className="rounded border border-[#16A34A]/25 bg-[#F0FDF4] px-1 text-[#15803D]">
               DST
             </span>
           )}
           {isFailed && (
-            <span className="inline-flex items-center gap-0.5 rounded border border-[#DC626B]/30 bg-[#FEF2F3] px-1 text-[#BE3B46]">
-              <XCircle className="h-2.5 w-2.5" strokeWidth={1.75} />
+            <span className="inline-flex items-center gap-0.5 rounded border border-[#DC2626]/25 bg-[#FEF2F2] px-1 text-[#B91C1C]">
+              <XCircle className="h-2.5 w-2.5" strokeWidth={1.5} />
               DOWN
             </span>
           )}
@@ -125,7 +125,7 @@ export const DeviceNode: React.FC<NodeProps> = React.memo(({ data, selected }) =
       {/* Identity Row */}
       <div className="flex items-center gap-2">
         <div
-          className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-md border ${iconClass}`}
+          className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-lg border ${iconClass}`}
         >
           <Icon className="h-4 w-4" strokeWidth={1.5} />
         </div>
@@ -133,7 +133,11 @@ export const DeviceNode: React.FC<NodeProps> = React.memo(({ data, selected }) =
           <div className="truncate text-xs font-medium text-[#252B36]">
             {d.label}
           </div>
-          <div className="truncate font-mono text-[10.5px] text-[#64748B]">
+          <div
+            className={`truncate text-[10.5px] text-[#667085] ${
+              d.ip ? 'font-mono' : ''
+            }`}
+          >
             {d.ip ?? deviceTypeLabel[d.deviceType]}
           </div>
         </div>
@@ -141,14 +145,14 @@ export const DeviceNode: React.FC<NodeProps> = React.memo(({ data, selected }) =
 
       {/* Live Tentative Distance */}
       {d.tentativeDistance !== undefined && (
-        <div className="mt-1.5 flex items-center justify-between border-t border-[#E8EBF0] pt-1 font-mono text-[10.5px] tabular-nums">
-          <span className="text-[#64748B]">dist</span>
+        <div className="mt-1.5 flex items-center justify-between border-t border-[#E5E7EB] pt-1 text-[10.5px] tabular-nums">
+          <span className="text-[#667085]">dist</span>
           <span
-            className={
+            className={`font-mono ${
               Number.isFinite(d.tentativeDistance)
-                ? 'font-semibold text-[#456FE8]'
-                : 'text-[#94A3B8]'
-            }
+                ? 'font-semibold text-[#4F46E5]'
+                : 'text-[#667085]'
+            }`}
           >
             {Number.isFinite(d.tentativeDistance) ? d.tentativeDistance : '∞'}
           </span>
@@ -161,7 +165,7 @@ export const DeviceNode: React.FC<NodeProps> = React.memo(({ data, selected }) =
           initial={{ scale: 0.8, opacity: 0 }}
           animate={{ scale: 1, opacity: 1 }}
           transition={{ duration: 0.16, ease: [0.22, 1, 0.36, 1] }}
-          className="absolute -right-2 -top-2 flex items-center justify-center rounded-md border border-[#FFFFFF] bg-[#456FE8] px-1.5 py-0.5 font-mono text-[10px] font-semibold text-white shadow-sm"
+          className="absolute -right-2 -top-2 flex items-center justify-center rounded-md border border-[#FFFFFF] bg-[#4F46E5] px-1.5 py-0.5 font-mono text-[10px] font-semibold text-white"
         >
           PKT
         </motion.div>

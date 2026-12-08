@@ -12,8 +12,8 @@ export const SurfacePanel: React.FC<SurfacePanelProps> = ({
   elevated = false,
 }) => (
   <div
-    className={`rounded-lg border border-[#E8EBF0] ${
-      elevated ? 'bg-[#F1F3F6]' : 'bg-[#FFFFFF]'
+    className={`rounded-xl border border-[#E5E7EB] ${
+      elevated ? 'bg-[#F5F6F8]' : 'bg-[#FFFFFF]'
     } ${className}`}
   >
     {children}
@@ -23,27 +23,31 @@ export const SurfacePanel: React.FC<SurfacePanelProps> = ({
 export type StatusTone = 'info' | 'cyan' | 'success' | 'warning' | 'error' | 'neutral';
 
 const TONE_MAP: Record<StatusTone, string> = {
-  info: 'border-[#456FE8]/25 bg-[#EDF2FF] text-[#355DD0]',
-  cyan: 'border-[#456FE8]/25 bg-[#EDF2FF] text-[#456FE8]',
-  success: 'border-[#16A085]/30 bg-[#ECFDF8] text-[#117A65]',
-  warning: 'border-[#D99A35]/35 bg-[#FEF8EC] text-[#A46B13]',
-  error: 'border-[#DC626B]/30 bg-[#FEF2F3] text-[#BE3B46]',
-  neutral: 'border-[#E8EBF0] bg-[#F1F3F6] text-[#64748B]',
+  info: 'border-[#4F46E5]/20 bg-[#EEF2FF] text-[#4338CA]',
+  cyan: 'border-[#4F46E5]/20 bg-[#EEF2FF] text-[#4F46E5]',
+  success: 'border-[#16A34A]/25 bg-[#F0FDF4] text-[#15803D]',
+  warning: 'border-[#D97706]/25 bg-[#FFFBEB] text-[#B45309]',
+  error: 'border-[#DC2626]/25 bg-[#FEF2F2] text-[#B91C1C]',
+  neutral: 'border-[#E5E7EB] bg-[#F5F6F8] text-[#667085]',
 };
 
 export interface StatusBadgeProps {
   children: React.ReactNode;
   tone?: StatusTone;
+  mono?: boolean;
   className?: string;
 }
 
 export const StatusBadge: React.FC<StatusBadgeProps> = ({
   children,
   tone = 'neutral',
+  mono = false,
   className = '',
 }) => (
   <span
-    className={`inline-flex items-center gap-1 rounded-md border px-1.5 py-0.5 font-mono text-[11px] font-medium tabular-nums ${TONE_MAP[tone]} ${className}`}
+    className={`inline-flex items-center gap-1.5 rounded-md border px-2 py-0.5 text-[11px] font-medium tabular-nums ${
+      mono ? 'font-mono' : ''
+    } ${TONE_MAP[tone]} ${className}`}
   >
     {children}
   </span>
@@ -64,8 +68,14 @@ export const SectionHeader: React.FC<SectionHeaderProps> = ({
 }) => (
   <div className={`flex flex-wrap items-center justify-between gap-3 ${className}`}>
     <div className="min-w-0">
-      <h2 className="text-sm font-semibold text-[#252B36]">{title}</h2>
-      {subtitle && <p className="mt-0.5 text-xs text-[#64748B]">{subtitle}</p>}
+      <h2 className="text-sm font-semibold leading-snug text-[#252B36]">
+        {title}
+      </h2>
+      {subtitle && (
+        <p className="mt-0.5 text-xs leading-relaxed text-[#667085]">
+          {subtitle}
+        </p>
+      )}
     </div>
     {action && <div className="shrink-0">{action}</div>}
   </div>
@@ -80,12 +90,12 @@ export interface MetricTileProps {
 }
 
 const VALUE_COLOR: Record<NonNullable<MetricTileProps['accent']>, string> = {
-  blue: 'text-[#456FE8]',
+  blue: 'text-[#4F46E5]',
   cyan: 'text-[#252B36]',
-  teal: 'text-[#16A085]',
-  success: 'text-[#16A085]',
-  warning: 'text-[#D99A35]',
-  error: 'text-[#DC626B]',
+  teal: 'text-[#16A34A]',
+  success: 'text-[#16A34A]',
+  warning: 'text-[#D97706]',
+  error: 'text-[#DC2626]',
 };
 
 export const MetricTile: React.FC<MetricTileProps> = ({
@@ -96,14 +106,16 @@ export const MetricTile: React.FC<MetricTileProps> = ({
   className = '',
 }) => (
   <div
-    className={`rounded-lg border border-[#E8EBF0] bg-[#FFFFFF] p-3.5 transition-colors hover:border-[#D9DEE7] ${className}`}
+    className={`rounded-xl border border-[#E5E7EB] bg-[#FFFFFF] p-4 transition-colors duration-150 hover:border-[#D1D5DB] ${className}`}
   >
-    <div className="text-xs text-[#64748B]">{label}</div>
+    <div className="text-xs font-medium text-[#667085]">{label}</div>
     <div
-      className={`mt-1.5 font-mono text-xl font-semibold tabular-nums ${VALUE_COLOR[accent]}`}
+      className={`mt-1.5 text-2xl font-semibold tracking-tight tabular-nums ${VALUE_COLOR[accent]}`}
     >
       {value}
     </div>
-    {sublabel && <div className="mt-1 text-[11px] text-[#94A3B8]">{sublabel}</div>}
+    {sublabel && (
+      <div className="mt-1 truncate text-xs text-[#667085]">{sublabel}</div>
+    )}
   </div>
 );

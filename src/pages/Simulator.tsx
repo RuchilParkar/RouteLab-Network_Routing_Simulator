@@ -9,6 +9,7 @@ import {
   FastForward,
   Image as ImageIcon,
   Keyboard,
+  Loader2,
   Maximize2,
   Monitor,
   Network,
@@ -55,7 +56,7 @@ import { verifySimulationResult } from '../utils/verifyResult';
 
 export type SimulatorMode = 'simulate' | 'edit' | 'fail' | 'alternatives';
 
-const ROUTE_COLORS = ['#456FE8', '#16A085', '#D99A35', '#64748B', '#355DD0'];
+const ROUTE_COLORS = ['#4F46E5', '#16A34A', '#D97706', '#667085', '#4338CA'];
 
 interface SimulatorProps {
   mode?: SimulatorMode;
@@ -133,6 +134,7 @@ export const Simulator: React.FC<SimulatorProps> = ({
   // Canvas & UI controls
   const [fitViewTrigger, setFitViewTrigger] = useState<number>(0);
   const [shortcutsOpen, setShortcutsOpen] = useState<boolean>(false);
+  const [isImporting, setIsImporting] = useState<boolean>(false);
   const importInputRef = useRef<HTMLInputElement | null>(null);
 
   // Simulate state
@@ -470,8 +472,10 @@ export const Simulator: React.FC<SimulatorProps> = ({
       const file = e.target.files?.[0];
       e.target.value = '';
       if (!file) return;
+      setIsImporting(true);
       const reader = new FileReader();
       reader.onload = () => {
+        setIsImporting(false);
         const text = typeof reader.result === 'string' ? reader.result : '';
         const parsed = parseImportedTopologyJson(text);
         if (!parsed.topology) {
@@ -488,6 +492,7 @@ export const Simulator: React.FC<SimulatorProps> = ({
         notify(`Imported "${parsed.topology.name}"`, 'success');
       };
       reader.onerror = () => {
+        setIsImporting(false);
         notify('Failed to read JSON file', 'error');
       };
       reader.readAsText(file);
@@ -647,10 +652,10 @@ export const Simulator: React.FC<SimulatorProps> = ({
   useKeyboardShortcuts(shortcutBindings, true);
 
   return (
-    <div className="relative h-[calc(100vh-48px)] w-full overflow-hidden bg-[#F7F8FA]">
+    <div className="relative h-[calc(100vh-48px)] w-full overflow-hidden bg-[#F5F6F8]">
       {/* A. Network Visualization Centerpiece */}
       <div
-        className={`h-full w-full ${panelOpen ? 'pb-[42vh] md:pb-0 md:pr-[372px]' : ''}`}
+        className={`h-full w-full ${panelOpen ? 'pb-[40vh] md:pb-0 md:pr-[352px]' : ''}`}
       >
         <NetworkCanvas
           key={topo.id}
@@ -719,9 +724,9 @@ export const Simulator: React.FC<SimulatorProps> = ({
 
       {/* B / C / D. Floating White Control & Playback Toolbar */}
       <div className="pointer-events-none absolute inset-x-3 top-3 z-20 flex flex-wrap items-start justify-between gap-2">
-        <div className="pointer-events-auto flex max-w-full flex-wrap items-center gap-2 rounded-lg border border-[#E8EBF0] bg-[#FFFFFF] p-1.5 shadow-sm">
+        <div className="pointer-events-auto flex max-w-full flex-wrap items-center gap-2 rounded-xl border border-[#E5E7EB] bg-[#FFFFFF] p-1.5 shadow-sm">
           {/* Mode Switcher */}
-          <div className="flex items-center rounded-md border border-[#E8EBF0] bg-[#F1F3F6] p-0.5">
+          <div className="flex items-center rounded-lg border border-[#E5E7EB] bg-[#F5F6F8] p-0.5">
             {(
               [
                 { id: 'simulate', label: 'Simulate' },
@@ -736,10 +741,10 @@ export const Simulator: React.FC<SimulatorProps> = ({
                   setMode(tab.id);
                   setPanelOpen(true);
                 }}
-                className={`rounded px-2.5 py-1 text-xs font-medium transition-colors ${
+                className={`rounded-md px-2.5 py-1 text-xs font-medium transition-colors duration-150 ${
                   mode === tab.id
-                    ? 'bg-[#FFFFFF] text-[#456FE8] shadow-xs'
-                    : 'text-[#64748B] hover:text-[#252B36]'
+                    ? 'bg-[#FFFFFF] text-[#4F46E5]'
+                    : 'text-[#667085] hover:text-[#252B36]'
                 }`}
               >
                 {tab.label}
@@ -757,7 +762,7 @@ export const Simulator: React.FC<SimulatorProps> = ({
                   setSourceNodeId(e.target.value);
                   player.reset();
                 }}
-                className="h-7 max-w-[125px] rounded-md border border-[#D9DEE7] bg-[#FFFFFF] px-2 text-xs text-[#252B36]"
+                className="h-7 max-w-[125px] rounded-md border border-[#D1D5DB] bg-[#FFFFFF] px-2 text-xs text-[#252B36]"
               >
                 {nodes.map((n) => (
                   <option key={n.id} value={n.id}>
@@ -773,7 +778,7 @@ export const Simulator: React.FC<SimulatorProps> = ({
                   setDestinationNodeId(e.target.value);
                   player.reset();
                 }}
-                className="h-7 max-w-[125px] rounded-md border border-[#D9DEE7] bg-[#FFFFFF] px-2 text-xs text-[#252B36]"
+                className="h-7 max-w-[125px] rounded-md border border-[#D1D5DB] bg-[#FFFFFF] px-2 text-xs text-[#252B36]"
               >
                 {nodes.map((n) => (
                   <option key={n.id} value={n.id}>
@@ -790,7 +795,7 @@ export const Simulator: React.FC<SimulatorProps> = ({
                   player.reset();
                   setPacketRecoveryNote(null);
                 }}
-                className="h-7 max-w-[140px] rounded-md border border-[#D9DEE7] bg-[#FFFFFF] px-2 text-xs text-[#252B36]"
+                className="h-7 max-w-[140px] rounded-md border border-[#D1D5DB] bg-[#FFFFFF] px-2 text-xs text-[#252B36]"
               >
                 {ALGORITHM_LIST.map((a) => (
                   <option key={a.id} value={a.id}>
@@ -807,7 +812,7 @@ export const Simulator: React.FC<SimulatorProps> = ({
                     setAStarHeuristic(e.target.value as AStarHeuristic);
                     player.reset();
                   }}
-                  className="h-7 rounded-md border border-[#D9DEE7] bg-[#FFFFFF] px-2 text-xs text-[#252B36]"
+                  className="h-7 rounded-md border border-[#D1D5DB] bg-[#FFFFFF] px-2 text-xs text-[#252B36]"
                 >
                   <option value="euclidean">Euclidean</option>
                   <option value="manhattan">Manhattan</option>
@@ -822,26 +827,26 @@ export const Simulator: React.FC<SimulatorProps> = ({
                       setPacketRecoveryNote(null);
                       player.computeAndStart(true);
                     }}
-                    className="inline-flex h-7 shrink-0 items-center gap-1 whitespace-nowrap rounded-md bg-[#456FE8] px-2.5 text-xs font-medium text-white transition-colors hover:bg-[#355DD0]"
+                    className="inline-flex h-7 shrink-0 items-center gap-1 whitespace-nowrap rounded-md bg-[#4F46E5] px-2.5 text-xs font-medium text-white transition-all duration-150 hover:bg-[#4338CA] active:scale-[0.98]"
                   >
-                    <Play className="h-3 w-3" strokeWidth={1.75} />
+                    <Play className="h-3.5 w-3.5" strokeWidth={1.5} />
                     <span>Run</span>
                   </button>
                 ) : player.isPlaying ? (
                   <button
                     onClick={player.pause}
-                    className="inline-flex h-7 shrink-0 items-center gap-1 whitespace-nowrap rounded-md border border-[#D99A35] bg-[#FEF8EC] px-2.5 text-xs font-medium text-[#A46B13]"
+                    className="inline-flex h-7 shrink-0 items-center gap-1 whitespace-nowrap rounded-md border border-[#D97706] bg-[#FFFBEB] px-2.5 text-xs font-medium text-[#B45309] transition-colors"
                   >
-                    <Pause className="h-3 w-3 text-[#D99A35]" strokeWidth={1.5} />
+                    <Pause className="h-3.5 w-3.5 text-[#D97706]" strokeWidth={1.5} />
                     <span>Pause</span>
                   </button>
                 ) : (
                   <button
                     onClick={player.resume}
                     disabled={player.isCompleted}
-                    className="inline-flex h-7 shrink-0 items-center gap-1 whitespace-nowrap rounded-md bg-[#456FE8] px-2.5 text-xs font-medium text-white disabled:opacity-40"
+                    className="inline-flex h-7 shrink-0 items-center gap-1 whitespace-nowrap rounded-md bg-[#4F46E5] px-2.5 text-xs font-medium text-white transition-colors hover:bg-[#4338CA] disabled:opacity-45"
                   >
-                    <Play className="h-3 w-3" strokeWidth={1.75} />
+                    <Play className="h-3.5 w-3.5" strokeWidth={1.5} />
                     <span>Resume</span>
                   </button>
                 )}
@@ -851,7 +856,7 @@ export const Simulator: React.FC<SimulatorProps> = ({
                   disabled={!player.result || player.stepIndex === 0}
                   aria-label="Step back"
                   title="Step back"
-                  className="inline-flex h-7 w-7 items-center justify-center rounded-md border border-[#D9DEE7] bg-[#FFFFFF] text-[#64748B] hover:bg-[#F1F3F6] hover:text-[#252B36] disabled:opacity-40"
+                  className="inline-flex h-7 w-7 items-center justify-center rounded-md border border-[#D1D5DB] bg-[#FFFFFF] text-[#667085] transition-colors hover:bg-[#F5F6F8] hover:text-[#252B36] disabled:opacity-45"
                 >
                   <SkipBack className="h-3.5 w-3.5" strokeWidth={1.5} />
                 </button>
@@ -860,7 +865,7 @@ export const Simulator: React.FC<SimulatorProps> = ({
                   disabled={player.isCompleted && !!player.result}
                   aria-label="Step forward"
                   title="Step forward"
-                  className="inline-flex h-7 w-7 items-center justify-center rounded-md border border-[#D9DEE7] bg-[#FFFFFF] text-[#64748B] hover:bg-[#F1F3F6] hover:text-[#252B36] disabled:opacity-40"
+                  className="inline-flex h-7 w-7 items-center justify-center rounded-md border border-[#D1D5DB] bg-[#FFFFFF] text-[#667085] transition-colors hover:bg-[#F5F6F8] hover:text-[#252B36] disabled:opacity-45"
                 >
                   <SkipForward className="h-3.5 w-3.5" strokeWidth={1.5} />
                 </button>
@@ -871,17 +876,17 @@ export const Simulator: React.FC<SimulatorProps> = ({
                   }}
                   aria-label="Reset simulation"
                   title="Reset"
-                  className="inline-flex h-7 w-7 items-center justify-center rounded-md border border-[#E8EBF0] bg-[#F7F8FA] text-[#64748B] hover:bg-[#F1F3F6] hover:text-[#252B36]"
+                  className="inline-flex h-7 w-7 items-center justify-center rounded-md border border-[#E5E7EB] bg-[#F5F6F8] text-[#667085] transition-colors hover:bg-[#E5E7EB]/60 hover:text-[#252B36]"
                 >
                   <RotateCcw className="h-3.5 w-3.5" strokeWidth={1.5} />
                 </button>
 
                 <div
-                  className="flex h-7 items-center gap-1 rounded-md border border-[#D9DEE7] bg-[#FFFFFF] px-1.5"
+                  className="flex h-7 items-center gap-1 rounded-md border border-[#D1D5DB] bg-[#FFFFFF] px-1.5"
                   title="Animation speed (Slow / Normal / Fast / Instant)"
                 >
                   <FastForward
-                    className="h-3 w-3 text-[#64748B]"
+                    className="h-3.5 w-3.5 text-[#667085]"
                     strokeWidth={1.5}
                   />
                   <select
@@ -903,9 +908,9 @@ export const Simulator: React.FC<SimulatorProps> = ({
                     setPanelOpen(true);
                     player.startPacketJourney();
                   }}
-                  className="inline-flex h-7 shrink-0 items-center gap-1 whitespace-nowrap rounded-md border border-[#456FE8]/30 bg-[#EDF2FF] px-2.5 text-xs font-medium text-[#456FE8] hover:bg-[#456FE8] hover:text-white"
+                  className="inline-flex h-7 shrink-0 items-center gap-1 whitespace-nowrap rounded-md border border-[#4F46E5]/25 bg-[#EEF2FF] px-2.5 text-xs font-medium text-[#4338CA] transition-colors hover:bg-[#4F46E5] hover:text-white"
                 >
-                  <Send className="h-3 w-3" strokeWidth={1.5} />
+                  <Send className="h-3.5 w-3.5" strokeWidth={1.5} />
                   <span>Send packet</span>
                 </button>
               </div>
@@ -935,9 +940,9 @@ export const Simulator: React.FC<SimulatorProps> = ({
                       setPacketRecoveryNote(null);
                       showEditFeedback(`Added ${item.label}`);
                     }}
-                    className="inline-flex h-7 items-center gap-1 rounded-md border border-[#D9DEE7] bg-[#FFFFFF] px-2 text-xs text-[#252B36] hover:bg-[#F1F3F6]"
+                    className="inline-flex h-7 items-center gap-1 rounded-md border border-[#D1D5DB] bg-[#FFFFFF] px-2 text-xs text-[#252B36] transition-colors hover:bg-[#F5F6F8]"
                   >
-                    <Icon className="h-3 w-3 text-[#64748B]" strokeWidth={1.5} />
+                    <Icon className="h-3.5 w-3.5 text-[#667085]" strokeWidth={1.5} />
                     <span>+ {item.label}</span>
                   </button>
                 );
@@ -947,7 +952,7 @@ export const Simulator: React.FC<SimulatorProps> = ({
                 aria-label="Connect from node"
                 value={connectSrc}
                 onChange={(e) => setConnectSrc(e.target.value)}
-                className="h-7 max-w-[105px] rounded-md border border-[#D9DEE7] bg-[#FFFFFF] px-1.5 text-xs text-[#252B36]"
+                className="h-7 max-w-[105px] rounded-md border border-[#D1D5DB] bg-[#FFFFFF] px-1.5 text-xs text-[#252B36]"
               >
                 <option value="">From</option>
                 {nodes.map((n) => (
@@ -960,7 +965,7 @@ export const Simulator: React.FC<SimulatorProps> = ({
                 aria-label="Connect to node"
                 value={connectDst}
                 onChange={(e) => setConnectDst(e.target.value)}
-                className="h-7 max-w-[105px] rounded-md border border-[#D9DEE7] bg-[#FFFFFF] px-1.5 text-xs text-[#252B36]"
+                className="h-7 max-w-[105px] rounded-md border border-[#D1D5DB] bg-[#FFFFFF] px-1.5 text-xs text-[#252B36]"
               >
                 <option value="">To</option>
                 {nodes.map((n) => (
@@ -977,11 +982,11 @@ export const Simulator: React.FC<SimulatorProps> = ({
                   const v = Number(e.target.value);
                   if (Number.isFinite(v)) setConnectWeight(v);
                 }}
-                className="h-7 w-12 rounded-md border border-[#D9DEE7] bg-[#FFFFFF] px-1.5 font-mono text-xs tabular-nums text-[#252B36]"
+                className="h-7 w-12 rounded-md border border-[#D1D5DB] bg-[#FFFFFF] px-1.5 font-mono text-xs tabular-nums text-[#252B36]"
               />
               <button
                 onClick={() => handleConnect(connectSrc, connectDst, connectWeight)}
-                className="h-7 rounded-md bg-[#456FE8] px-2.5 text-xs font-medium text-white hover:bg-[#355DD0]"
+                className="h-7 rounded-md bg-[#4F46E5] px-2.5 text-xs font-medium text-white transition-colors hover:bg-[#4338CA]"
               >
                 Connect
               </button>
@@ -994,7 +999,7 @@ export const Simulator: React.FC<SimulatorProps> = ({
                   setPacketRecoveryNote(null);
                   showEditFeedback('Reset to default 6-node network');
                 }}
-                className="h-7 rounded-md border border-[#D9DEE7] bg-[#F7F8FA] px-2 text-xs text-[#64748B] hover:bg-[#F1F3F6] hover:text-[#252B36]"
+                className="h-7 rounded-md border border-[#D1D5DB] bg-[#F5F6F8] px-2 text-xs text-[#667085] transition-colors hover:bg-[#E5E7EB]/70 hover:text-[#252B36]"
               >
                 Reset
               </button>
@@ -1007,14 +1012,14 @@ export const Simulator: React.FC<SimulatorProps> = ({
               <button
                 onClick={() => effectiveDestinationId && setNodeStatus(effectiveDestinationId, 'failed')}
                 disabled={!effectiveDestinationId}
-                className="h-7 rounded-md border border-[#DC626B]/35 bg-[#FEF2F3] px-2.5 text-xs font-medium text-[#BE3B46] hover:bg-[#FDE6E8] disabled:opacity-40"
+                className="h-7 rounded-md border border-[#DC2626]/30 bg-[#FEF2F2] px-2.5 text-xs font-medium text-[#B91C1C] transition-colors hover:bg-[#FEE2E2] disabled:opacity-45"
               >
                 Fail destination
               </button>
               <button
                 onClick={recoverAllComponents}
                 disabled={!hasFailures}
-                className="h-7 rounded-md bg-[#456FE8] px-2.5 text-xs font-medium text-white disabled:opacity-40"
+                className="h-7 rounded-md bg-[#4F46E5] px-2.5 text-xs font-medium text-white transition-colors hover:bg-[#4338CA] disabled:opacity-45"
               >
                 Recover all
               </button>
@@ -1028,7 +1033,7 @@ export const Simulator: React.FC<SimulatorProps> = ({
                 aria-label="Number of paths"
                 value={kCount}
                 onChange={(e) => setKCount(Number(e.target.value))}
-                className="h-7 rounded-md border border-[#D9DEE7] bg-[#FFFFFF] px-2 text-xs tabular-nums text-[#252B36]"
+                className="h-7 rounded-md border border-[#D1D5DB] bg-[#FFFFFF] px-2 text-xs tabular-nums text-[#252B36]"
               >
                 {[2, 3, 4, 5].map((k) => (
                   <option key={k} value={k}>
@@ -1050,7 +1055,7 @@ export const Simulator: React.FC<SimulatorProps> = ({
                   );
                 }}
                 disabled={!primaryAltPath || primaryAltPath.edgeIds.length === 0}
-                className="h-7 rounded-md border border-[#D9DEE7] bg-[#FFFFFF] px-2.5 text-xs text-[#252B36] hover:bg-[#F1F3F6] disabled:opacity-40"
+                className="h-7 rounded-md border border-[#D1D5DB] bg-[#FFFFFF] px-2.5 text-xs text-[#252B36] transition-colors hover:bg-[#F5F6F8] disabled:opacity-45"
               >
                 Fail #1 & switch
               </button>
@@ -1059,7 +1064,7 @@ export const Simulator: React.FC<SimulatorProps> = ({
                   recoverAllComponents();
                   setSwitchNote(null);
                 }}
-                className="h-7 rounded-md border border-[#E8EBF0] bg-[#F7F8FA] px-2 text-xs text-[#64748B] hover:text-[#252B36]"
+                className="h-7 rounded-md border border-[#E5E7EB] bg-[#F5F6F8] px-2 text-xs text-[#667085] transition-colors hover:text-[#252B36]"
               >
                 Restore
               </button>
@@ -1068,34 +1073,34 @@ export const Simulator: React.FC<SimulatorProps> = ({
         </div>
 
         <div className="pointer-events-auto flex flex-wrap items-center gap-1.5">
-          {/* History, Fit, Export, Shortcuts Utility Strip */}
-          <div className="flex items-center gap-1 rounded-lg border border-[#E8EBF0] bg-[#FFFFFF] p-1 shadow-sm">
+          {/* History, Fit, Weights, Export, Shortcuts Utility Strip */}
+          <div className="flex items-center gap-1 rounded-xl border border-[#E5E7EB] bg-[#FFFFFF] p-1 shadow-sm">
             <button
               onClick={handleUndo}
               disabled={!canUndo}
               aria-label="Undo graph change"
               title="Undo (Ctrl+Z)"
-              className="inline-flex h-7 w-7 items-center justify-center rounded text-[#64748B] transition-colors hover:bg-[#F1F3F6] hover:text-[#252B36] disabled:opacity-35"
+              className="inline-flex h-7 w-7 items-center justify-center rounded-md text-[#667085] transition-colors hover:bg-[#F5F6F8] hover:text-[#252B36] disabled:opacity-40"
             >
-              <Undo2 className="h-3.5 w-3.5" strokeWidth={1.6} />
+              <Undo2 className="h-3.5 w-3.5" strokeWidth={1.5} />
             </button>
             <button
               onClick={handleRedo}
               disabled={!canRedo}
               aria-label="Redo graph change"
               title="Redo (Ctrl+Y)"
-              className="inline-flex h-7 w-7 items-center justify-center rounded text-[#64748B] transition-colors hover:bg-[#F1F3F6] hover:text-[#252B36] disabled:opacity-35"
+              className="inline-flex h-7 w-7 items-center justify-center rounded-md text-[#667085] transition-colors hover:bg-[#F5F6F8] hover:text-[#252B36] disabled:opacity-40"
             >
-              <Redo2 className="h-3.5 w-3.5" strokeWidth={1.6} />
+              <Redo2 className="h-3.5 w-3.5" strokeWidth={1.5} />
             </button>
-            <span className="h-4 w-px bg-[#E8EBF0]" />
+            <span className="h-4 w-px bg-[#E5E7EB]" />
             <button
               onClick={handleFitView}
               aria-label="Fit graph to screen"
               title="Fit graph to screen (F)"
-              className="inline-flex h-7 items-center gap-1 rounded px-2 text-xs text-[#64748B] transition-colors hover:bg-[#F1F3F6] hover:text-[#252B36]"
+              className="inline-flex h-7 items-center gap-1 rounded-md px-2 text-xs text-[#667085] transition-colors hover:bg-[#F5F6F8] hover:text-[#252B36]"
             >
-              <Maximize2 className="h-3.5 w-3.5" strokeWidth={1.6} />
+              <Maximize2 className="h-3.5 w-3.5" strokeWidth={1.5} />
               <span className="hidden sm:inline">Fit</span>
             </button>
             <button
@@ -1103,16 +1108,16 @@ export const Simulator: React.FC<SimulatorProps> = ({
               aria-label="Toggle edge weights"
               aria-pressed={showEdgeWeights}
               title={showEdgeWeights ? 'Hide edge weight labels' : 'Show edge weight labels'}
-              className={`inline-flex h-7 items-center gap-1 rounded px-2 text-xs transition-colors ${
+              className={`inline-flex h-7 items-center gap-1 rounded-md px-2 text-xs transition-colors ${
                 showEdgeWeights
-                  ? 'bg-[#EDF2FF] font-medium text-[#456FE8]'
-                  : 'text-[#64748B] hover:bg-[#F1F3F6] hover:text-[#252B36]'
+                  ? 'bg-[#EEF2FF] font-medium text-[#4F46E5]'
+                  : 'text-[#667085] hover:bg-[#F5F6F8] hover:text-[#252B36]'
               }`}
             >
               {showEdgeWeights ? (
-                <Eye className="h-3.5 w-3.5" strokeWidth={1.6} />
+                <Eye className="h-3.5 w-3.5" strokeWidth={1.5} />
               ) : (
-                <EyeOff className="h-3.5 w-3.5" strokeWidth={1.6} />
+                <EyeOff className="h-3.5 w-3.5" strokeWidth={1.5} />
               )}
               <span className="hidden sm:inline">Weights</span>
             </button>
@@ -1120,28 +1125,35 @@ export const Simulator: React.FC<SimulatorProps> = ({
               onClick={handleExportPng}
               aria-label="Export PNG"
               title="Export topology canvas as PNG"
-              className="inline-flex h-7 items-center gap-1 rounded px-2 text-xs text-[#64748B] transition-colors hover:bg-[#F1F3F6] hover:text-[#252B36]"
+              className="inline-flex h-7 items-center gap-1 rounded-md px-2 text-xs text-[#667085] transition-colors hover:bg-[#F5F6F8] hover:text-[#252B36]"
             >
-              <ImageIcon className="h-3.5 w-3.5" strokeWidth={1.6} />
+              <ImageIcon className="h-3.5 w-3.5" strokeWidth={1.5} />
               <span className="hidden xl:inline">PNG</span>
             </button>
             <button
               onClick={handleExportJson}
               aria-label="Export JSON"
               title="Export topology as JSON"
-              className="inline-flex h-7 items-center gap-1 rounded px-2 text-xs text-[#64748B] transition-colors hover:bg-[#F1F3F6] hover:text-[#252B36]"
+              className="inline-flex h-7 items-center gap-1 rounded-md px-2 text-xs text-[#667085] transition-colors hover:bg-[#F5F6F8] hover:text-[#252B36]"
             >
-              <Download className="h-3.5 w-3.5" strokeWidth={1.6} />
+              <Download className="h-3.5 w-3.5" strokeWidth={1.5} />
               <span className="hidden xl:inline">JSON</span>
             </button>
             <button
               onClick={() => importInputRef.current?.click()}
+              disabled={isImporting}
               aria-label="Import JSON topology"
               title="Import topology from JSON file"
-              className="inline-flex h-7 items-center gap-1 rounded px-2 text-xs text-[#64748B] transition-colors hover:bg-[#F1F3F6] hover:text-[#252B36]"
+              className="inline-flex h-7 items-center gap-1 rounded-md px-2 text-xs text-[#667085] transition-colors hover:bg-[#F5F6F8] hover:text-[#252B36] disabled:opacity-50"
             >
-              <Upload className="h-3.5 w-3.5" strokeWidth={1.6} />
-              <span className="hidden xl:inline">Import</span>
+              {isImporting ? (
+                <Loader2 className="h-3.5 w-3.5 animate-spin text-[#4F46E5]" strokeWidth={1.5} />
+              ) : (
+                <Upload className="h-3.5 w-3.5" strokeWidth={1.5} />
+              )}
+              <span className="hidden xl:inline">
+                {isImporting ? 'Importing...' : 'Import'}
+              </span>
             </button>
             <input
               ref={importInputRef}
@@ -1155,19 +1167,19 @@ export const Simulator: React.FC<SimulatorProps> = ({
               onClick={() => setShortcutsOpen((v) => !v)}
               aria-label="Keyboard shortcuts"
               title="Keyboard shortcuts (?)"
-              className={`inline-flex h-7 w-7 items-center justify-center rounded transition-colors ${
+              className={`inline-flex h-7 w-7 items-center justify-center rounded-md transition-colors ${
                 shortcutsOpen
-                  ? 'bg-[#EDF2FF] text-[#456FE8]'
-                  : 'text-[#64748B] hover:bg-[#F1F3F6] hover:text-[#252B36]'
+                  ? 'bg-[#EEF2FF] text-[#4F46E5]'
+                  : 'text-[#667085] hover:bg-[#F5F6F8] hover:text-[#252B36]'
               }`}
             >
-              <Keyboard className="h-3.5 w-3.5" strokeWidth={1.6} />
+              <Keyboard className="h-3.5 w-3.5" strokeWidth={1.5} />
             </button>
           </div>
 
           <button
             onClick={() => setPanelOpen((p) => !p)}
-            className="shrink-0 whitespace-nowrap rounded-lg border border-[#E8EBF0] bg-[#FFFFFF] px-2.5 py-1.5 text-xs font-medium text-[#64748B] shadow-sm hover:border-[#D9DEE7] hover:text-[#252B36]"
+            className="shrink-0 whitespace-nowrap rounded-xl border border-[#E5E7EB] bg-[#FFFFFF] px-3 py-1.5 text-xs font-medium text-[#667085] shadow-sm transition-colors hover:border-[#D1D5DB] hover:text-[#252B36]"
           >
             {panelOpen ? 'Hide details' : 'Show details'}
           </button>
@@ -1179,46 +1191,46 @@ export const Simulator: React.FC<SimulatorProps> = ({
         <div
           role="dialog"
           aria-label="Keyboard shortcuts"
-          className="absolute right-3 top-14 z-30 w-72 rounded-lg border border-[#E8EBF0] bg-[#FFFFFF] p-3 text-xs shadow-md"
+          className="rl-animate-in absolute right-3 top-14 z-30 w-72 rounded-xl border border-[#E5E7EB] bg-[#FFFFFF] p-3.5 text-xs shadow-sm"
         >
-          <div className="mb-2 flex items-center justify-between border-b border-[#E8EBF0] pb-1.5">
+          <div className="mb-2 flex items-center justify-between border-b border-[#E5E7EB] pb-2">
             <span className="font-semibold text-[#252B36]">Keyboard shortcuts</span>
             <button
               onClick={() => setShortcutsOpen(false)}
-              className="text-[#64748B] hover:text-[#252B36]"
+              className="text-[#667085] hover:text-[#252B36]"
             >
               <X className="h-3.5 w-3.5" strokeWidth={1.5} />
             </button>
           </div>
-          <div className="space-y-1.5 font-mono text-[11px] text-[#64748B]">
-            <div className="flex justify-between"><span>Run / Pause / Resume</span><kbd className="rounded bg-[#F1F3F6] px-1.5 text-[#252B36]">Space</kbd></div>
-            <div className="flex justify-between"><span>Step back / forward</span><kbd className="rounded bg-[#F1F3F6] px-1.5 text-[#252B36]">← / →</kbd></div>
-            <div className="flex justify-between"><span>Send packet</span><kbd className="rounded bg-[#F1F3F6] px-1.5 text-[#252B36]">P</kbd></div>
-            <div className="flex justify-between"><span>Reset simulation</span><kbd className="rounded bg-[#F1F3F6] px-1.5 text-[#252B36]">R</kbd></div>
-            <div className="flex justify-between"><span>Fit graph to screen</span><kbd className="rounded bg-[#F1F3F6] px-1.5 text-[#252B36]">F</kbd></div>
-            <div className="flex justify-between"><span>Undo / Redo</span><kbd className="rounded bg-[#F1F3F6] px-1.5 text-[#252B36]">Ctrl+Z / Y</kbd></div>
-            <div className="flex justify-between"><span>Delete selected (Edit)</span><kbd className="rounded bg-[#F1F3F6] px-1.5 text-[#252B36]">Del</kbd></div>
-            <div className="flex justify-between"><span>Switch mode</span><kbd className="rounded bg-[#F1F3F6] px-1.5 text-[#252B36]">1 – 4</kbd></div>
+          <div className="space-y-1.5 text-xs text-[#667085]">
+            <div className="flex justify-between"><span>Run / Pause / Resume</span><kbd className="rounded bg-[#F5F6F8] px-1.5 py-0.5 text-[11px] text-[#252B36]">Space</kbd></div>
+            <div className="flex justify-between"><span>Step back / forward</span><kbd className="rounded bg-[#F5F6F8] px-1.5 py-0.5 text-[11px] text-[#252B36]">← / →</kbd></div>
+            <div className="flex justify-between"><span>Send packet</span><kbd className="rounded bg-[#F5F6F8] px-1.5 py-0.5 text-[11px] text-[#252B36]">P</kbd></div>
+            <div className="flex justify-between"><span>Reset simulation</span><kbd className="rounded bg-[#F5F6F8] px-1.5 py-0.5 text-[11px] text-[#252B36]">R</kbd></div>
+            <div className="flex justify-between"><span>Fit graph to screen</span><kbd className="rounded bg-[#F5F6F8] px-1.5 py-0.5 text-[11px] text-[#252B36]">F</kbd></div>
+            <div className="flex justify-between"><span>Undo / Redo</span><kbd className="rounded bg-[#F5F6F8] px-1.5 py-0.5 text-[11px] text-[#252B36]">Ctrl+Z / Y</kbd></div>
+            <div className="flex justify-between"><span>Delete selected (Edit)</span><kbd className="rounded bg-[#F5F6F8] px-1.5 py-0.5 text-[11px] text-[#252B36]">Del</kbd></div>
+            <div className="flex justify-between"><span>Switch mode</span><kbd className="rounded bg-[#F5F6F8] px-1.5 py-0.5 text-[11px] text-[#252B36]">1 – 4</kbd></div>
           </div>
         </div>
       )}
 
       {/* Bottom-left Legend (Desktop) */}
-      <div className="pointer-events-none absolute bottom-3 left-14 z-10 hidden md:flex items-center gap-3 rounded-md border border-[#E8EBF0] bg-[#FFFFFF] px-3 py-1.5 text-[11px] text-[#64748B] shadow-xs">
+      <div className="pointer-events-none absolute bottom-3 left-14 z-10 hidden md:flex items-center gap-3 rounded-lg border border-[#E5E7EB] bg-[#FFFFFF] px-3 py-1.5 text-[11px] text-[#667085] shadow-sm">
         <span className="inline-flex items-center gap-1.5">
-          <span className="h-2 w-2 rounded-full bg-[#D99A35]" /> Current
+          <span className="h-2 w-2 rounded-full bg-[#D97706]" /> Current
         </span>
         <span className="inline-flex items-center gap-1.5">
-          <span className="h-2 w-2 rounded-full bg-[#456FE8]/65" /> Candidate
+          <span className="h-2 w-2 rounded-full bg-[#4F46E5]/55" /> Candidate
         </span>
         <span className="inline-flex items-center gap-1.5">
-          <span className="h-2 w-2 rounded-full bg-[#16A085]" /> Visited
+          <span className="h-2 w-2 rounded-full bg-[#16A34A]" /> Visited
         </span>
         <span className="inline-flex items-center gap-1.5">
-          <span className="h-2 w-2 rounded-full bg-[#456FE8]" /> Path
+          <span className="h-2 w-2 rounded-full bg-[#4F46E5]" /> Path
         </span>
         <span className="inline-flex items-center gap-1.5">
-          <span className="h-2 w-2 rounded-full bg-[#DC626B]" /> Down
+          <span className="h-2 w-2 rounded-full bg-[#DC2626]" /> Down
         </span>
       </div>
 
@@ -1226,22 +1238,22 @@ export const Simulator: React.FC<SimulatorProps> = ({
       {panelOpen && (
         <aside
           aria-label="Simulation details panel"
-          className="absolute bottom-2 inset-x-2 max-h-[42vh] z-20 flex flex-col overflow-hidden rounded-lg border border-[#E8EBF0] bg-[#FFFFFF] shadow-sm md:inset-x-auto md:bottom-3 md:right-3 md:top-16 md:max-h-none md:w-[360px]"
+          className="absolute bottom-2 inset-x-2 max-h-[40vh] z-20 flex flex-col overflow-hidden rounded-xl border border-[#E5E7EB] bg-[#FFFFFF] shadow-sm md:inset-x-auto md:bottom-3 md:right-3 md:top-16 md:max-h-none md:w-[340px]"
         >
-          <div className="flex items-center justify-between border-b border-[#E8EBF0] bg-[#F7F8FA] px-3 py-2">
+          <div className="flex items-center justify-between border-b border-[#E5E7EB] bg-[#F5F6F8] px-3.5 py-2.5">
             <div className="min-w-0">
               <span className="text-xs font-semibold text-[#252B36]">
                 {mode === 'simulate'
                   ? `${algoMod.shortName} · Telemetry`
                   : mode === 'edit'
-                    ? 'Topology & properties'
+                    ? 'Topology Properties'
                     : mode === 'fail'
-                      ? 'Failure lab'
-                      : `Alternative paths (${altPaths.length})`}
+                      ? 'Network Failure Simulation'
+                      : `Alternative Paths (${altPaths.length})`}
               </span>
               {mode === 'simulate' && (
                 <div
-                  className="truncate font-mono text-[10px] text-[#64748B]"
+                  className="truncate font-mono text-[10.5px] text-[#667085]"
                   title={`Time: ${algoMod.timeComplexity} · Space: ${algoMod.spaceComplexity}`}
                 >
                   Time {algoMod.timeComplexity} · Space {algoMod.spaceComplexity}
@@ -1251,18 +1263,18 @@ export const Simulator: React.FC<SimulatorProps> = ({
             <button
               onClick={() => setPanelOpen(false)}
               aria-label="Close details panel"
-              className="text-[#64748B] hover:text-[#252B36]"
+              className="text-[#667085] transition-colors hover:text-[#252B36]"
             >
               <X className="h-4 w-4" strokeWidth={1.5} />
             </button>
           </div>
 
-          <div className="flex-1 overflow-y-auto p-3 space-y-3 text-xs">
+          <div className="flex-1 space-y-3 overflow-y-auto p-3 text-xs">
             {/* SIMULATE PANEL */}
             {mode === 'simulate' && (
               <>
                 {packetRecoveryNote && (
-                  <div className="flex items-center justify-between gap-2 rounded-md border border-[#D99A35]/40 bg-[#FEF8EC] px-2.5 py-2 text-[#252B36]">
+                  <div className="flex items-center justify-between gap-2 rounded-lg border border-[#D97706]/30 bg-[#FFFBEB] px-3 py-2 text-[#252B36]">
                     <span>{packetRecoveryNote}</span>
                     <button
                       onClick={() => {
@@ -1270,7 +1282,7 @@ export const Simulator: React.FC<SimulatorProps> = ({
                         setPacketRecoveryNote(null);
                         player.reset();
                       }}
-                      className="shrink-0 font-medium text-[#A46B13] underline"
+                      className="shrink-0 font-medium text-[#B45309] underline"
                     >
                       Recover
                     </button>
@@ -1286,25 +1298,25 @@ export const Simulator: React.FC<SimulatorProps> = ({
                         ? Math.round((player.stepIndex / total) * 100)
                         : 100;
                     return (
-                      <div className="rounded-md border border-[#E8EBF0] bg-[#F7F8FA] p-2.5 space-y-2">
+                      <div className="space-y-2 rounded-lg border border-[#E5E7EB] bg-[#F5F6F8] p-3">
                         <div className="flex items-start justify-between gap-3">
-                          <span className="shrink-0 text-[#64748B]">Result</span>
+                          <span className="shrink-0 font-medium text-[#667085]">Result</span>
                           {player.result.status === 'found' ? (
                             <div className="flex flex-col items-end gap-0.5">
-                              <span className="inline-flex items-center gap-1 font-mono font-medium tabular-nums text-[#16A085]">
+                              <span className="inline-flex items-center gap-1 font-mono font-medium tabular-nums text-[#15803D]">
                                 <CheckCircle2 className="h-3.5 w-3.5" strokeWidth={1.5} />
                                 Cost {player.result.totalCost} · {player.result.hopCount} hops
                               </span>
                               {resultVerification && (
                                 <span
                                   title={resultVerification.reason ?? 'Independently checked against path & cost constraints'}
-                                  className={`inline-flex items-center gap-1 font-mono text-[10px] ${
+                                  className={`inline-flex items-center gap-1 text-[11px] font-medium ${
                                     resultVerification.valid
-                                      ? 'text-[#16A085]'
-                                      : 'text-[#BE3B46]'
+                                      ? 'text-[#15803D]'
+                                      : 'text-[#B91C1C]'
                                   }`}
                                 >
-                                  <ShieldCheck className="h-3 w-3" strokeWidth={1.6} />
+                                  <ShieldCheck className="h-3.5 w-3.5" strokeWidth={1.5} />
                                   {resultVerification.label}
                                 </span>
                               )}
@@ -1313,8 +1325,8 @@ export const Simulator: React.FC<SimulatorProps> = ({
                             <span
                               className={`text-right font-medium ${
                                 meta.tone === 'warning'
-                                  ? 'text-[#A46B13]'
-                                  : 'text-[#BE3B46]'
+                                  ? 'text-[#B45309]'
+                                  : 'text-[#B91C1C]'
                               }`}
                             >
                               {meta.label}
@@ -1325,10 +1337,10 @@ export const Simulator: React.FC<SimulatorProps> = ({
 
                         {/* Interactive Step Timeline Bar */}
                         {player.totalSteps > 1 && (
-                          <div className="space-y-1 border-t border-[#E8EBF0] pt-2">
-                            <div className="flex items-center justify-between font-mono text-[10px] tabular-nums text-[#64748B]">
+                          <div className="space-y-1.5 border-t border-[#E5E7EB] pt-2">
+                            <div className="flex items-center justify-between text-[11px] tabular-nums text-[#667085]">
                               <span>Timeline</span>
-                              <span>
+                              <span className="font-mono">
                                 {player.stepIndex + 1} / {player.totalSteps} ({pct}%)
                               </span>
                             </div>
@@ -1341,14 +1353,14 @@ export const Simulator: React.FC<SimulatorProps> = ({
                               onChange={(e) =>
                                 player.jumpToStep(Number(e.target.value))
                               }
-                              className="h-1.5 w-full cursor-pointer accent-[#456FE8]"
+                              className="h-1.5 w-full cursor-pointer accent-[#4F46E5]"
                             />
                           </div>
                         )}
 
                         {player.currentStep && (
-                          <div className="border-t border-[#E8EBF0] pt-1.5 text-[#252B36]">
-                            <span className="mr-1.5 font-mono font-medium text-[#456FE8]">
+                          <div className="border-t border-[#E5E7EB] pt-2 leading-relaxed text-[#252B36]">
+                            <span className="mr-1.5 font-mono font-medium text-[#4F46E5]">
                               [{player.stepIndex + 1}/{player.totalSteps}]
                             </span>
                             {player.currentStep.description}
@@ -1358,7 +1370,7 @@ export const Simulator: React.FC<SimulatorProps> = ({
                     );
                   })()}
 
-                <div className="flex border-b border-[#E8EBF0]">
+                <div className="flex border-b border-[#E5E7EB]">
                   {(
                     [
                       { id: 'trace', label: 'Trace & log' },
@@ -1371,8 +1383,8 @@ export const Simulator: React.FC<SimulatorProps> = ({
                       onClick={() => setInspectorTab(t.id)}
                       className={`px-2.5 py-1.5 text-xs transition-colors ${
                         inspectorTab === t.id
-                          ? 'border-b-2 border-[#456FE8] font-medium text-[#456FE8]'
-                          : 'text-[#64748B] hover:text-[#252B36]'
+                          ? 'border-b-2 border-[#4F46E5] font-medium text-[#4F46E5]'
+                          : 'text-[#667085] hover:text-[#252B36]'
                       }`}
                     >
                       {t.label}
@@ -1382,20 +1394,20 @@ export const Simulator: React.FC<SimulatorProps> = ({
 
                 {inspectorTab === 'trace' && (
                   <div className="space-y-3">
-                    <pre className="overflow-x-auto rounded-md border border-[#E8EBF0] bg-[#F7F8FA] p-2 font-mono text-[10.5px] leading-5">
+                    <pre className="overflow-x-auto rounded-lg border border-[#E5E7EB] bg-[#F5F6F8] p-2.5 font-mono text-[10.5px] leading-5">
                       {algoMod.pseudocode.map((line, idx) => {
                         const active =
                           player.currentStep?.pseudocodeLine === idx + 1;
                         return (
                           <div
                             key={idx}
-                            className={`rounded px-1 ${
+                            className={`rounded px-1 transition-colors ${
                               active
-                                ? 'border-l-2 border-[#456FE8] bg-[#EDF2FF] font-medium text-[#252B36]'
-                                : 'text-[#64748B]'
+                                ? 'border-l-2 border-[#4F46E5] bg-[#EEF2FF] font-medium text-[#252B36]'
+                                : 'text-[#667085]'
                             }`}
                           >
-                            <span className="mr-2 inline-block w-4 select-none text-[#94A3B8]">
+                            <span className="mr-2 inline-block w-4 select-none text-[#667085]/70">
                               {idx + 1}
                             </span>
                             {line || ' '}
@@ -1404,7 +1416,7 @@ export const Simulator: React.FC<SimulatorProps> = ({
                       })}
                     </pre>
 
-                    <div className="space-y-1">
+                    <div className="space-y-1.5">
                       {player.result && player.result.executionSteps.length > 0 ? (
                         player.result.executionSteps
                           .slice(0, player.stepIndex + 1)
@@ -1412,20 +1424,20 @@ export const Simulator: React.FC<SimulatorProps> = ({
                             <button
                               key={step.stepIndex}
                               onClick={() => player.jumpToStep(step.stepIndex)}
-                              className={`block w-full rounded-md border px-2 py-1.5 text-left transition-colors ${
+                              className={`block w-full rounded-lg border px-2.5 py-1.5 text-left transition-colors ${
                                 step.stepIndex === player.stepIndex
-                                  ? 'border-[#456FE8]/45 bg-[#EDF2FF] text-[#252B36]'
-                                  : 'border-[#E8EBF0] bg-[#FFFFFF] text-[#64748B] hover:border-[#D9DEE7] hover:text-[#252B36]'
+                                  ? 'border-[#4F46E5]/40 bg-[#EEF2FF] text-[#252B36]'
+                                  : 'border-[#E5E7EB] bg-[#FFFFFF] text-[#667085] hover:border-[#D1D5DB] hover:text-[#252B36]'
                               }`}
                             >
-                              <span className="mr-1.5 font-mono font-medium text-[#456FE8]">
+                              <span className="mr-1.5 font-mono font-medium text-[#4F46E5]">
                                 #{step.stepIndex + 1}
                               </span>
                               {step.description}
                             </button>
                           ))
                       ) : (
-                        <div className="text-[#64748B]">
+                        <div className="text-[#667085]">
                           Press Run or Step forward to trace execution.
                         </div>
                       )}
@@ -1436,27 +1448,27 @@ export const Simulator: React.FC<SimulatorProps> = ({
                 {inspectorTab === 'table' && (
                   <div className="space-y-3">
                     {player.currentStep ? (
-                      <table className="w-full text-left font-mono text-xs tabular-nums">
+                      <table className="w-full text-left text-xs tabular-nums">
                         <thead>
-                          <tr className="border-b border-[#E8EBF0] font-sans text-[11px] text-[#64748B]">
-                            <th className="py-1">Node</th>
-                            <th className="py-1">
+                          <tr className="border-b border-[#E5E7EB] text-[11px] font-medium text-[#667085]">
+                            <th className="py-1.5">Node</th>
+                            <th className="py-1.5">
                               {selectedAlgorithm === 'bfs' ? 'Hops' : 'Dist'}
                             </th>
-                            <th className="py-1">Prev</th>
+                            <th className="py-1.5">Prev</th>
                           </tr>
                         </thead>
-                        <tbody className="divide-y divide-[#E8EBF0]">
+                        <tbody className="divide-y divide-[#E5E7EB]">
                           {Object.entries(player.currentStep.distances).map(
                             ([id, dist]) => (
                               <tr key={id}>
-                                <td className="py-1 text-[#252B36]">
+                                <td className="py-1.5 text-[#252B36]">
                                   {nodeLabel(id)}
                                 </td>
-                                <td className="py-1 font-medium text-[#456FE8]">
+                                <td className="py-1.5 font-mono font-medium text-[#4F46E5]">
                                   {Number.isFinite(dist) ? dist : '∞'}
                                 </td>
-                                <td className="py-1 text-[#64748B]">
+                                <td className="py-1.5 text-[#667085]">
                                   {player.currentStep?.predecessors[id]
                                     ? nodeLabel(player.currentStep.predecessors[id])
                                     : '—'}
@@ -1467,20 +1479,20 @@ export const Simulator: React.FC<SimulatorProps> = ({
                         </tbody>
                       </table>
                     ) : (
-                      <div className="text-[#64748B]">
+                      <div className="text-[#667085]">
                         Run the simulation to inspect the routing table.
                       </div>
                     )}
 
                     {player.currentStep?.matrixSnapshot &&
                       player.currentStep.matrixNodeOrder && (
-                        <div className="overflow-x-auto border-t border-[#E8EBF0] pt-2">
-                          <div className="mb-1 text-[11px] text-[#64748B]">
+                        <div className="overflow-x-auto border-t border-[#E5E7EB] pt-2.5">
+                          <div className="mb-1 text-[11px] font-medium text-[#667085]">
                             All-pairs distance matrix
                           </div>
                           <table className="w-full text-center font-mono text-[11px] tabular-nums">
                             <thead>
-                              <tr className="border-b border-[#E8EBF0] text-[#64748B]">
+                              <tr className="border-b border-[#E5E7EB] text-[#667085]">
                                 <th className="p-1" />
                                 {player.currentStep.matrixNodeOrder.map((id) => (
                                   <th key={id} className="p-1">
@@ -1494,9 +1506,9 @@ export const Simulator: React.FC<SimulatorProps> = ({
                                 (row, rIdx) => (
                                   <tr
                                     key={rIdx}
-                                    className="border-b border-[#E8EBF0]"
+                                    className="border-b border-[#E5E7EB]"
                                   >
-                                    <td className="p-1 text-[#64748B]">
+                                    <td className="p-1 text-[#667085]">
                                       {nodeLabel(
                                         player.currentStep!.matrixNodeOrder![
                                           rIdx
@@ -1508,10 +1520,10 @@ export const Simulator: React.FC<SimulatorProps> = ({
                                         key={cIdx}
                                         className={`p-1 ${
                                           val < 0
-                                            ? 'text-[#DC626B]'
+                                            ? 'text-[#DC2626]'
                                             : Number.isFinite(val)
-                                              ? 'text-[#456FE8]'
-                                              : 'text-[#94A3B8]'
+                                              ? 'text-[#4F46E5]'
+                                              : 'text-[#667085]/70'
                                         }`}
                                       >
                                         {Number.isFinite(val) ? val : '∞'}
@@ -1532,7 +1544,7 @@ export const Simulator: React.FC<SimulatorProps> = ({
                     <div className="flex gap-2">
                       <button
                         onClick={player.startPacketJourney}
-                        className="h-8 flex-1 rounded-md bg-[#456FE8] font-medium text-white transition-colors hover:bg-[#355DD0]"
+                        className="h-8 flex-1 rounded-lg bg-[#4F46E5] font-medium text-white transition-all duration-150 hover:bg-[#4338CA] active:scale-[0.98]"
                       >
                         Send packet
                       </button>
@@ -1540,7 +1552,7 @@ export const Simulator: React.FC<SimulatorProps> = ({
                         player.result.path.length > 1 && (
                           <button
                             onClick={handleSimulateMidJourneyFailure}
-                            className="h-8 rounded-md border border-[#D9DEE7] bg-[#FFFFFF] px-2.5 text-[#252B36] hover:bg-[#F1F3F6]"
+                            className="h-8 rounded-lg border border-[#D1D5DB] bg-[#FFFFFF] px-2.5 text-[#252B36] transition-colors hover:bg-[#F5F6F8]"
                           >
                             Fail next link
                           </button>
@@ -1548,7 +1560,7 @@ export const Simulator: React.FC<SimulatorProps> = ({
                     </div>
 
                     {player.result?.status === 'found' ? (
-                      <div className="space-y-2">
+                      <div className="space-y-2.5">
                         <div className="flex flex-wrap items-center gap-1">
                           {player.result.path.map((nodeId, idx) => {
                             const here = player.packetHopIndex === idx;
@@ -1560,45 +1572,45 @@ export const Simulator: React.FC<SimulatorProps> = ({
                                 <span
                                   className={`rounded-md border px-1.5 py-0.5 ${
                                     here
-                                      ? 'border-[#456FE8] bg-[#456FE8] font-medium text-white'
+                                      ? 'border-[#4F46E5] bg-[#4F46E5] font-medium text-white'
                                       : passed
-                                        ? 'border-[#16A085]/35 bg-[#ECFDF8] text-[#117A65]'
-                                        : 'border-[#E8EBF0] bg-[#F7F8FA] text-[#64748B]'
+                                        ? 'border-[#16A34A]/30 bg-[#F0FDF4] text-[#15803D]'
+                                        : 'border-[#E5E7EB] bg-[#F5F6F8] text-[#667085]'
                                   }`}
                                 >
                                   {nodeLabel(nodeId)}
                                 </span>
                                 {idx < player.result!.path.length - 1 && (
-                                  <span className="text-[#94A3B8]">→</span>
+                                  <span className="text-[#667085]">→</span>
                                 )}
                               </React.Fragment>
                             );
                           })}
                         </div>
-                        <div className="space-y-1 rounded-md border border-[#E8EBF0] bg-[#F7F8FA] p-2.5 font-mono tabular-nums">
+                        <div className="space-y-1.5 rounded-lg border border-[#E5E7EB] bg-[#F5F6F8] p-3 tabular-nums">
                           <div className="flex justify-between">
-                            <span className="font-sans text-[#64748B]">
+                            <span className="text-[#667085]">
                               Current hop
                             </span>
-                            <span className="text-[#252B36]">
+                            <span className="font-mono text-[#252B36]">
                               {player.packetHopIndex !== null
                                 ? `${nodeLabel(player.packetNodeId)} (${player.packetHopIndex}/${player.result.hopCount})`
                                 : 'Ready'}
                             </span>
                           </div>
                           <div className="flex justify-between">
-                            <span className="font-sans text-[#64748B]">
+                            <span className="text-[#667085]">
                               Cost so far
                             </span>
-                            <span className="font-medium text-[#456FE8]">
+                            <span className="font-mono font-medium text-[#4F46E5]">
                               {player.packetHopIndex !== null
                                 ? `${packetAccumulatedCost} / ${player.result.totalCost}`
                                 : player.result.totalCost}
                             </span>
                           </div>
                           <div className="flex justify-between">
-                            <span className="font-sans text-[#64748B]">Status</span>
-                            <span className="font-medium text-[#16A085]">
+                            <span className="text-[#667085]">Status</span>
+                            <span className="font-medium text-[#15803D]">
                               {player.packetHopIndex === null
                                 ? 'Ready'
                                 : player.packetHopIndex >=
@@ -1610,7 +1622,7 @@ export const Simulator: React.FC<SimulatorProps> = ({
                         </div>
                       </div>
                     ) : (
-                      <div className="text-[#64748B]">
+                      <div className="text-[#667085]">
                         Find a valid route first to send a packet.
                       </div>
                     )}
@@ -1623,12 +1635,12 @@ export const Simulator: React.FC<SimulatorProps> = ({
             {mode === 'edit' && (
               <div className="space-y-3">
                 {editFeedback && (
-                  <div className="rounded-md border border-[#456FE8]/30 bg-[#EDF2FF] px-2.5 py-1.5 text-[#355DD0]">
+                  <div className="rl-animate-in rounded-lg border border-[#4F46E5]/25 bg-[#EEF2FF] px-3 py-1.5 text-[#4338CA]">
                     {editFeedback}
                   </div>
                 )}
 
-                <div className="space-y-2 border-b border-[#E8EBF0] pb-3">
+                <div className="space-y-2 border-b border-[#E5E7EB] pb-3">
                   <div className="flex gap-1.5">
                     <select
                       aria-label="Saved topology"
@@ -1638,7 +1650,7 @@ export const Simulator: React.FC<SimulatorProps> = ({
                         setSelectedNodeId(null);
                         setSelectedEdgeId(null);
                       }}
-                      className="h-8 min-w-0 flex-1 rounded-md border border-[#D9DEE7] bg-[#FFFFFF] px-2 text-[#252B36]"
+                      className="h-8 min-w-0 flex-1 rounded-lg border border-[#D1D5DB] bg-[#FFFFFF] px-2 text-[#252B36]"
                     >
                       {topologies.map((t) => (
                         <option key={t.id} value={t.id}>
@@ -1649,7 +1661,7 @@ export const Simulator: React.FC<SimulatorProps> = ({
                     {topologies.length > 1 && (
                       <button
                         onClick={() => deleteTopology(activeTopologyId)}
-                        className="h-8 rounded-md border border-[#DC626B]/35 bg-[#FEF2F3] px-2.5 text-[#BE3B46]"
+                        className="h-8 rounded-lg border border-[#DC2626]/30 bg-[#FEF2F2] px-2.5 text-[#B91C1C]"
                       >
                         Delete
                       </button>
@@ -1673,11 +1685,11 @@ export const Simulator: React.FC<SimulatorProps> = ({
                       placeholder="New network name"
                       value={newTopoName}
                       onChange={(e) => setNewTopoName(e.target.value)}
-                      className="h-8 min-w-0 flex-1 rounded-md border border-[#D9DEE7] bg-[#FFFFFF] px-2 text-[#252B36] placeholder-[#94A3B8]"
+                      className="h-8 min-w-0 flex-1 rounded-lg border border-[#D1D5DB] bg-[#FFFFFF] px-2.5 text-[#252B36] placeholder-[#667085]"
                     />
                     <button
                       type="submit"
-                      className="h-8 rounded-md border border-[#D9DEE7] bg-[#F7F8FA] px-2.5 text-[#252B36] hover:bg-[#F1F3F6]"
+                      className="h-8 rounded-lg border border-[#D1D5DB] bg-[#F5F6F8] px-2.5 text-[#252B36] transition-colors hover:bg-[#E5E7EB]/60"
                     >
                       Save
                     </button>
@@ -1687,31 +1699,32 @@ export const Simulator: React.FC<SimulatorProps> = ({
                     <button
                       type="button"
                       onClick={handleExportPng}
-                      className="inline-flex h-7 flex-1 items-center justify-center gap-1 rounded-md border border-[#D9DEE7] bg-[#FFFFFF] px-2 text-[11px] text-[#252B36] hover:bg-[#F1F3F6]"
+                      className="inline-flex h-7 flex-1 items-center justify-center gap-1 rounded-md border border-[#D1D5DB] bg-[#FFFFFF] px-2 text-[11px] text-[#252B36] transition-colors hover:bg-[#F5F6F8]"
                     >
-                      <ImageIcon className="h-3 w-3 text-[#64748B]" strokeWidth={1.6} />
+                      <ImageIcon className="h-3.5 w-3.5 text-[#667085]" strokeWidth={1.5} />
                       <span>Export PNG</span>
                     </button>
                     <button
                       type="button"
                       onClick={handleExportJson}
-                      className="inline-flex h-7 flex-1 items-center justify-center gap-1 rounded-md border border-[#D9DEE7] bg-[#FFFFFF] px-2 text-[11px] text-[#252B36] hover:bg-[#F1F3F6]"
+                      className="inline-flex h-7 flex-1 items-center justify-center gap-1 rounded-md border border-[#D1D5DB] bg-[#FFFFFF] px-2 text-[11px] text-[#252B36] transition-colors hover:bg-[#F5F6F8]"
                     >
-                      <Download className="h-3 w-3 text-[#64748B]" strokeWidth={1.6} />
+                      <Download className="h-3.5 w-3.5 text-[#667085]" strokeWidth={1.5} />
                       <span>Export JSON</span>
                     </button>
                     <button
                       type="button"
                       onClick={() => importInputRef.current?.click()}
-                      className="inline-flex h-7 flex-1 items-center justify-center gap-1 rounded-md border border-[#D9DEE7] bg-[#FFFFFF] px-2 text-[11px] text-[#252B36] hover:bg-[#F1F3F6]"
+                      disabled={isImporting}
+                      className="inline-flex h-7 flex-1 items-center justify-center gap-1 rounded-md border border-[#D1D5DB] bg-[#FFFFFF] px-2 text-[11px] text-[#252B36] transition-colors hover:bg-[#F5F6F8] disabled:opacity-50"
                     >
-                      <Upload className="h-3 w-3 text-[#64748B]" strokeWidth={1.6} />
-                      <span>Import JSON</span>
+                      <Upload className="h-3.5 w-3.5 text-[#667085]" strokeWidth={1.5} />
+                      <span>{isImporting ? 'Importing...' : 'Import JSON'}</span>
                     </button>
                   </div>
 
                   {topoValidation.warnings.length > 0 && (
-                    <div className="rounded-md border border-[#D99A35]/35 bg-[#FEF8EC] px-2.5 py-1.5 text-[11px] text-[#A46B13]">
+                    <div className="rounded-lg border border-[#D97706]/30 bg-[#FFFBEB] px-2.5 py-1.5 text-[11px] text-[#B45309]">
                       {topoValidation.warnings[0]}
                     </div>
                   )}
@@ -1719,9 +1732,9 @@ export const Simulator: React.FC<SimulatorProps> = ({
 
                 {selectedNode ? (
                   <div className="space-y-2.5">
-                    <div className="font-medium text-[#252B36]">Node settings</div>
+                    <div className="font-semibold text-[#252B36]">Node Properties</div>
                     <div>
-                      <label htmlFor="edit-node-name" className="mb-1 block text-[11px] text-[#64748B]">
+                      <label htmlFor="edit-node-name" className="mb-1 block text-[11px] text-[#667085]">
                         Name
                       </label>
                       <input
@@ -1731,12 +1744,12 @@ export const Simulator: React.FC<SimulatorProps> = ({
                         onChange={(e) =>
                           updateNode(selectedNode.id, { label: e.target.value })
                         }
-                        className="h-8 w-full rounded-md border border-[#D9DEE7] bg-[#FFFFFF] px-2 text-[#252B36]"
+                        className="h-8 w-full rounded-lg border border-[#D1D5DB] bg-[#FFFFFF] px-2.5 text-[#252B36]"
                       />
                     </div>
                     <div className="grid grid-cols-2 gap-2">
                       <div>
-                        <label htmlFor="edit-node-type" className="mb-1 block text-[11px] text-[#64748B]">
+                        <label htmlFor="edit-node-type" className="mb-1 block text-[11px] text-[#667085]">
                           Type
                         </label>
                         <select
@@ -1747,7 +1760,7 @@ export const Simulator: React.FC<SimulatorProps> = ({
                               type: e.target.value as NodeType,
                             })
                           }
-                          className="h-8 w-full rounded-md border border-[#D9DEE7] bg-[#FFFFFF] px-2 text-[#252B36]"
+                          className="h-8 w-full rounded-lg border border-[#D1D5DB] bg-[#FFFFFF] px-2 text-[#252B36]"
                         >
                           <option value="computer">Computer</option>
                           <option value="router">Router</option>
@@ -1756,7 +1769,7 @@ export const Simulator: React.FC<SimulatorProps> = ({
                         </select>
                       </div>
                       <div>
-                        <label htmlFor="edit-node-status" className="mb-1 block text-[11px] text-[#64748B]">
+                        <label htmlFor="edit-node-status" className="mb-1 block text-[11px] text-[#667085]">
                           Status
                         </label>
                         <select
@@ -1769,7 +1782,7 @@ export const Simulator: React.FC<SimulatorProps> = ({
                             player.reset();
                             setPacketRecoveryNote(null);
                           }}
-                          className="h-8 w-full rounded-md border border-[#D9DEE7] bg-[#FFFFFF] px-2 text-[#252B36]"
+                          className="h-8 w-full rounded-lg border border-[#D1D5DB] bg-[#FFFFFF] px-2 text-[#252B36]"
                         >
                           <option value="active">Active</option>
                           <option value="failed">Failed</option>
@@ -1777,7 +1790,7 @@ export const Simulator: React.FC<SimulatorProps> = ({
                       </div>
                     </div>
                     <div>
-                      <label htmlFor="edit-node-ip" className="mb-1 block text-[11px] text-[#64748B]">
+                      <label htmlFor="edit-node-ip" className="mb-1 block text-[11px] text-[#667085]">
                         IP address
                       </label>
                       <input
@@ -1793,7 +1806,7 @@ export const Simulator: React.FC<SimulatorProps> = ({
                             },
                           })
                         }
-                        className="h-8 w-full rounded-md border border-[#D9DEE7] bg-[#FFFFFF] px-2 font-mono text-[#252B36]"
+                        className="h-8 w-full rounded-lg border border-[#D1D5DB] bg-[#FFFFFF] px-2.5 font-mono text-[#252B36]"
                       />
                     </div>
                     <div className="grid grid-cols-2 gap-2">
@@ -1803,7 +1816,7 @@ export const Simulator: React.FC<SimulatorProps> = ({
                           player.reset();
                           setPacketRecoveryNote(null);
                         }}
-                        className="h-8 rounded-md border border-[#D9DEE7] bg-[#FFFFFF] text-[#64748B] hover:bg-[#F1F3F6] hover:text-[#252B36]"
+                        className="h-8 rounded-lg border border-[#D1D5DB] bg-[#FFFFFF] text-[#667085] transition-colors hover:bg-[#F5F6F8] hover:text-[#252B36]"
                       >
                         Set source
                       </button>
@@ -1813,7 +1826,7 @@ export const Simulator: React.FC<SimulatorProps> = ({
                           player.reset();
                           setPacketRecoveryNote(null);
                         }}
-                        className="h-8 rounded-md border border-[#D9DEE7] bg-[#FFFFFF] text-[#64748B] hover:bg-[#F1F3F6] hover:text-[#252B36]"
+                        className="h-8 rounded-lg border border-[#D1D5DB] bg-[#FFFFFF] text-[#667085] transition-colors hover:bg-[#F5F6F8] hover:text-[#252B36]"
                       >
                         Set target
                       </button>
@@ -1825,20 +1838,20 @@ export const Simulator: React.FC<SimulatorProps> = ({
                         player.reset();
                         setPacketRecoveryNote(null);
                       }}
-                      className="h-8 w-full rounded-md border border-[#DC626B]/35 bg-[#FEF2F3] text-[#BE3B46]"
+                      className="h-8 w-full rounded-lg border border-[#DC2626]/30 bg-[#FEF2F2] text-[#B91C1C]"
                     >
                       Delete node
                     </button>
                   </div>
                 ) : selectedEdge ? (
                   <div className="space-y-2.5">
-                    <div className="font-medium text-[#252B36]">
+                    <div className="font-semibold text-[#252B36]">
                       {nodeLabel(selectedEdge.source)}{' '}
                       {selectedEdge.directed ? '→' : '↔'}{' '}
                       {nodeLabel(selectedEdge.target)}
                     </div>
                     <div>
-                      <label htmlFor="edit-edge-weight" className="mb-1 block text-[11px] text-[#64748B]">
+                      <label htmlFor="edit-edge-weight" className="mb-1 block text-[11px] text-[#667085]">
                         Weight
                       </label>
                       <input
@@ -1853,12 +1866,12 @@ export const Simulator: React.FC<SimulatorProps> = ({
                             setPacketRecoveryNote(null);
                           }
                         }}
-                        className="h-8 w-full rounded-md border border-[#D9DEE7] bg-[#FFFFFF] px-2 font-mono tabular-nums text-[#252B36]"
+                        className="h-8 w-full rounded-lg border border-[#D1D5DB] bg-[#FFFFFF] px-2.5 font-mono tabular-nums text-[#252B36]"
                       />
                     </div>
                     <div className="grid grid-cols-2 gap-2">
                       <div>
-                        <label htmlFor="edit-edge-latency" className="mb-1 block text-[11px] text-[#64748B]">
+                        <label htmlFor="edit-edge-latency" className="mb-1 block text-[11px] text-[#667085]">
                           Latency (ms)
                         </label>
                         <input
@@ -1871,11 +1884,11 @@ export const Simulator: React.FC<SimulatorProps> = ({
                               latency: Math.max(0, Number(e.target.value) || 0),
                             })
                           }
-                          className="h-8 w-full rounded-md border border-[#D9DEE7] bg-[#FFFFFF] px-2 font-mono tabular-nums text-[#252B36]"
+                          className="h-8 w-full rounded-lg border border-[#D1D5DB] bg-[#FFFFFF] px-2.5 font-mono tabular-nums text-[#252B36]"
                         />
                       </div>
                       <div>
-                        <label htmlFor="edit-edge-bandwidth" className="mb-1 block text-[11px] text-[#64748B]">
+                        <label htmlFor="edit-edge-bandwidth" className="mb-1 block text-[11px] text-[#667085]">
                           Bandwidth (Mbps)
                         </label>
                         <input
@@ -1891,12 +1904,12 @@ export const Simulator: React.FC<SimulatorProps> = ({
                               ),
                             })
                           }
-                          className="h-8 w-full rounded-md border border-[#D9DEE7] bg-[#FFFFFF] px-2 font-mono tabular-nums text-[#252B36]"
+                          className="h-8 w-full rounded-lg border border-[#D1D5DB] bg-[#FFFFFF] px-2.5 font-mono tabular-nums text-[#252B36]"
                         />
                       </div>
                     </div>
                     <div>
-                      <label htmlFor="edit-edge-status" className="mb-1 block text-[11px] text-[#64748B]">
+                      <label htmlFor="edit-edge-status" className="mb-1 block text-[11px] text-[#667085]">
                         Status
                       </label>
                       <select
@@ -1909,14 +1922,14 @@ export const Simulator: React.FC<SimulatorProps> = ({
                           player.reset();
                           setPacketRecoveryNote(null);
                         }}
-                        className="h-8 w-full rounded-md border border-[#D9DEE7] bg-[#FFFFFF] px-2 text-[#252B36]"
+                        className="h-8 w-full rounded-lg border border-[#D1D5DB] bg-[#FFFFFF] px-2 text-[#252B36]"
                       >
                         <option value="active">Active</option>
                         <option value="disabled">Disabled</option>
                         <option value="failed">Failed</option>
                       </select>
                     </div>
-                    <label className="flex items-center gap-2 text-[#64748B]">
+                    <label className="flex items-center gap-2 text-[#667085]">
                       <input
                         type="checkbox"
                         checked={selectedEdge.directed}
@@ -1937,14 +1950,14 @@ export const Simulator: React.FC<SimulatorProps> = ({
                         player.reset();
                         setPacketRecoveryNote(null);
                       }}
-                      className="h-8 w-full rounded-md border border-[#DC626B]/35 bg-[#FEF2F3] text-[#BE3B46]"
+                      className="h-8 w-full rounded-lg border border-[#DC2626]/30 bg-[#FEF2F2] text-[#B91C1C]"
                     >
                       Delete link
                     </button>
                   </div>
                 ) : (
-                  <div className="text-[#64748B]">
-                    Click any node or edge to edit it, or drag handles between nodes to add a link.
+                  <div className="leading-relaxed text-[#667085]">
+                    Click any node or edge to edit its properties, or drag handles between nodes to add a link.
                   </div>
                 )}
               </div>
@@ -1953,46 +1966,46 @@ export const Simulator: React.FC<SimulatorProps> = ({
             {/* FAILURES PANEL */}
             {mode === 'fail' && (
               <div className="space-y-3">
-                <div className="space-y-1.5 rounded-md border border-[#E8EBF0] bg-[#F7F8FA] p-2.5 font-mono tabular-nums">
-                  <div className="flex items-center justify-between font-sans">
-                    <span className="text-[#64748B]">Status</span>
+                <div className="space-y-1.5 rounded-lg border border-[#E5E7EB] bg-[#F5F6F8] p-3 tabular-nums">
+                  <div className="flex items-center justify-between">
+                    <span className="font-medium text-[#667085]">Status</span>
                     {failureCurrentResult.status === 'found' ? (
                       disruptionReasons.length > 0 ? (
-                        <span className="inline-flex items-center gap-1 font-medium text-[#A46B13]">
-                          <AlertTriangle className="h-3.5 w-3.5 text-[#D99A35]" strokeWidth={1.5} /> Rerouted
+                        <span className="inline-flex items-center gap-1 font-medium text-[#B45309]">
+                          <AlertTriangle className="h-3.5 w-3.5 text-[#D97706]" strokeWidth={1.5} /> Rerouted
                         </span>
                       ) : (
-                        <span className="font-medium text-[#16A085]">Primary intact</span>
+                        <span className="font-medium text-[#15803D]">Primary intact</span>
                       )
                     ) : (
-                      <span className="font-medium text-[#BE3B46]">No route</span>
+                      <span className="font-medium text-[#B91C1C]">No route</span>
                     )}
                   </div>
-                  <div className="text-[11px] text-[#64748B]">
+                  <div className="font-mono text-[11px] text-[#667085]">
                     Original:{' '}
                     {baselineResult.status === 'found'
                       ? `${baselineResult.path.map(nodeLabel).join(' → ')} (${baselineResult.totalCost})`
                       : '—'}
                   </div>
-                  <div className="text-[11px] text-[#252B36]">
+                  <div className="font-mono text-[11px] text-[#252B36]">
                     Current:{' '}
                     {failureCurrentResult.status === 'found'
                       ? `${failureCurrentResult.path.map(nodeLabel).join(' → ')} (${failureCurrentResult.totalCost})`
                       : 'Unreachable'}
                   </div>
                   {failureCostDiff !== null && failureCostDiff !== 0 && (
-                    <div className="text-[11px] font-medium text-[#A46B13]">
+                    <div className="font-mono text-[11px] font-medium text-[#B45309]">
                       Cost change: {failureCostDiff > 0 ? `+${failureCostDiff}` : failureCostDiff}
                     </div>
                   )}
                 </div>
 
                 {disruptionReasons.length > 0 && (
-                  <div className="rounded-md border border-[#D99A35]/40 bg-[#FEF8EC] p-2.5 text-[#252B36]">
-                    <div className="font-medium text-[#A46B13]">
-                      Why the old route broke
+                  <div className="rounded-lg border border-[#D97706]/30 bg-[#FFFBEB] p-3 text-[#252B36]">
+                    <div className="font-semibold text-[#B45309]">
+                      Primary Path Impact
                     </div>
-                    <ul className="mt-1 list-disc pl-4 text-[#64748B]">
+                    <ul className="mt-1 list-disc pl-4 text-[#667085]">
                       {disruptionReasons.map((r, i) => (
                         <li key={i}>{r}</li>
                       ))}
@@ -2001,7 +2014,7 @@ export const Simulator: React.FC<SimulatorProps> = ({
                 )}
 
                 <div>
-                  <div className="mb-1.5 text-[#64748B]">
+                  <div className="mb-1.5 font-medium text-[#667085]">
                     Nodes ({failedNodes.length} down)
                   </div>
                   <div className="space-y-1">
@@ -2010,16 +2023,16 @@ export const Simulator: React.FC<SimulatorProps> = ({
                       return (
                         <div
                           key={n.id}
-                          className="flex items-center justify-between rounded-md border border-[#E8EBF0] bg-[#FFFFFF] px-2 py-1"
+                          className="flex items-center justify-between rounded-lg border border-[#E5E7EB] bg-[#FFFFFF] px-2.5 py-1.5"
                         >
-                          <span className={down ? 'text-[#BE3B46] line-through' : 'text-[#252B36]'}>
+                          <span className={down ? 'text-[#B91C1C] line-through' : 'text-[#252B36]'}>
                             {n.label}
                           </span>
                           <button
                             onClick={() =>
                               setNodeStatus(n.id, down ? 'active' : 'failed')
                             }
-                            className="text-[11px] font-medium text-[#456FE8] hover:underline"
+                            className="text-xs font-medium text-[#4F46E5] hover:underline"
                           >
                             {down ? 'Recover' : 'Fail'}
                           </button>
@@ -2030,7 +2043,7 @@ export const Simulator: React.FC<SimulatorProps> = ({
                 </div>
 
                 <div>
-                  <div className="mb-1.5 text-[#64748B]">
+                  <div className="mb-1.5 font-medium text-[#667085]">
                     Links ({failedEdges.length} down)
                   </div>
                   <div className="space-y-1">
@@ -2039,16 +2052,16 @@ export const Simulator: React.FC<SimulatorProps> = ({
                       return (
                         <div
                           key={e.id}
-                          className="flex items-center justify-between rounded-md border border-[#E8EBF0] bg-[#FFFFFF] px-2 py-1"
+                          className="flex items-center justify-between rounded-lg border border-[#E5E7EB] bg-[#FFFFFF] px-2.5 py-1.5"
                         >
-                          <span className={down ? 'text-[#BE3B46] line-through' : 'text-[#252B36]'}>
+                          <span className={down ? 'text-[#B91C1C] line-through' : 'text-[#252B36]'}>
                             {nodeLabel(e.source)} ↔ {nodeLabel(e.target)} ({e.weight})
                           </span>
                           <button
                             onClick={() =>
                               setEdgeStatus(e.id, down ? 'active' : 'failed')
                             }
-                            className="text-[11px] font-medium text-[#456FE8] hover:underline"
+                            className="text-xs font-medium text-[#4F46E5] hover:underline"
                           >
                             {down ? 'Recover' : 'Fail'}
                           </button>
@@ -2064,15 +2077,15 @@ export const Simulator: React.FC<SimulatorProps> = ({
             {mode === 'alternatives' && (
               <div className="space-y-2.5">
                 {switchNote && (
-                  <div className="rounded-md border border-[#D99A35]/40 bg-[#FEF8EC] p-2 text-[#A46B13]">
+                  <div className="rounded-lg border border-[#D97706]/30 bg-[#FFFBEB] p-2.5 text-[#B45309]">
                     {switchNote}
                   </div>
                 )}
-                <div className="text-[#64748B]">
+                <div className="text-[#667085]">
                   Ranked loopless routes via Yen’s algorithm
                 </div>
                 {altPaths.length === 0 ? (
-                  <div className="text-[#BE3B46]">
+                  <div className="text-[#B91C1C]">
                     No loopless paths found (check connectivity and non-negative weights).
                   </div>
                 ) : (
@@ -2087,26 +2100,26 @@ export const Simulator: React.FC<SimulatorProps> = ({
                       <button
                         key={p.rank}
                         onClick={() => setSelectedRank(p.rank)}
-                        className={`w-full rounded-md border p-2.5 text-left transition-colors ${
+                        className={`w-full rounded-lg border p-3 text-left transition-colors duration-150 ${
                           selected
-                            ? 'border-[#456FE8] bg-[#EDF2FF]/60'
-                            : 'border-[#E8EBF0] bg-[#FFFFFF] hover:border-[#D9DEE7]'
+                            ? 'border-[#4F46E5] bg-[#EEF2FF]/65'
+                            : 'border-[#E5E7EB] bg-[#FFFFFF] hover:border-[#D1D5DB]'
                         }`}
                       >
-                        <div className="flex items-center justify-between font-mono tabular-nums">
-                          <span className="inline-flex items-center gap-1.5 font-sans font-medium text-[#252B36]">
+                        <div className="flex items-center justify-between tabular-nums">
+                          <span className="inline-flex items-center gap-1.5 font-medium text-[#252B36]">
                             <span
                               className="h-2 w-2 rounded-full"
                               style={{ backgroundColor: color }}
                             />
                             {p.rank === 1 ? 'Primary #1' : `Alt #${p.rank}`}
                           </span>
-                          <span className="font-medium text-[#456FE8]">
+                          <span className="font-mono font-medium text-[#4F46E5]">
                             Cost {p.totalCost}
                             {p.rank > 1 ? ` (+${delta})` : ''}
                           </span>
                         </div>
-                        <div className="mt-1 font-mono text-[11px] text-[#64748B]">
+                        <div className="mt-1 font-mono text-[11px] text-[#667085]">
                           {p.path.map(nodeLabel).join(' → ')}
                         </div>
                       </button>

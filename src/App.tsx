@@ -1,6 +1,7 @@
 import { lazy, Suspense, useCallback, useState } from 'react';
 import { ReactFlowProvider } from '@xyflow/react';
 import { MotionConfig } from 'framer-motion';
+import { Loader2 } from 'lucide-react';
 import {
   type AppRoute,
   WorkstationShell,
@@ -105,8 +106,16 @@ export function App() {
           <WorkstationShell activeRoute={route} onNavigate={setRoute}>
             <Suspense
               fallback={
-                <div className="flex h-64 items-center justify-center font-mono text-xs text-[#64748B]">
-                  Loading workstation module...
+                <div
+                  role="status"
+                  className="mx-auto max-w-[1360px] space-y-4 p-4 sm:p-6"
+                >
+                  <div className="flex items-center gap-2 text-xs font-medium text-[#667085]">
+                    <Loader2 className="h-4 w-4 animate-spin text-[#4F46E5]" strokeWidth={1.5} />
+                    <span>Loading view...</span>
+                  </div>
+                  <div className="h-32 rounded-xl border border-[#E5E7EB] bg-[#FFFFFF]" />
+                  <div className="h-64 rounded-xl border border-[#E5E7EB] bg-[#FFFFFF]" />
                 </div>
               }
             >

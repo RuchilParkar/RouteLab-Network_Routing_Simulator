@@ -45,12 +45,12 @@ const SingleToast: React.FC<{ item: ToastItem; onDismiss: (id: string) => void }
 
   const cls =
     item.tone === 'success'
-      ? 'border-[#16A085]/35 bg-[#FFFFFF] text-[#117A65]'
+      ? 'border-[#16A34A]/30 bg-[#FFFFFF] text-[#15803D]'
       : item.tone === 'warning'
-        ? 'border-[#D99A35]/40 bg-[#FFFFFF] text-[#A46B13]'
+        ? 'border-[#D97706]/35 bg-[#FFFFFF] text-[#B45309]'
         : item.tone === 'error'
-          ? 'border-[#DC626B]/40 bg-[#FFFFFF] text-[#BE3B46]'
-          : 'border-[#E8EBF0] bg-[#FFFFFF] text-[#252B36]';
+          ? 'border-[#DC2626]/35 bg-[#FFFFFF] text-[#B91C1C]'
+          : 'border-[#E5E7EB] bg-[#FFFFFF] text-[#252B36]';
 
   const Icon =
     item.tone === 'success'
@@ -62,16 +62,16 @@ const SingleToast: React.FC<{ item: ToastItem; onDismiss: (id: string) => void }
   return (
     <div
       role="status"
-      className={`pointer-events-auto flex items-center gap-2 rounded-md border px-3 py-2 text-xs shadow-sm ${cls}`}
+      className={`rl-animate-in pointer-events-auto flex items-center gap-2 rounded-lg border px-3 py-2 text-xs shadow-sm ${cls}`}
     >
-      <Icon className="h-3.5 w-3.5 shrink-0" strokeWidth={1.75} />
+      <Icon className="h-3.5 w-3.5 shrink-0" strokeWidth={1.5} />
       <span className="max-w-[260px] leading-snug">{item.message}</span>
       <button
         onClick={() => onDismiss(item.id)}
         aria-label="Dismiss notification"
-        className="ml-1 text-[#94A3B8] hover:text-[#252B36]"
+        className="ml-1 text-[#667085] transition-colors hover:text-[#252B36]"
       >
-        <X className="h-3 w-3" strokeWidth={1.75} />
+        <X className="h-3 w-3" strokeWidth={1.5} />
       </button>
     </div>
   );
