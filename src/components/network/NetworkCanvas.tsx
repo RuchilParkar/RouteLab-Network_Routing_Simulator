@@ -29,6 +29,8 @@ export interface NetworkCanvasProps {
   currentNodeId?: string;
   visitedNodeIds?: string[];
   frontierNodeIds?: string[];
+  isolatedNodeIds?: string[];
+  disconnectedNodeIds?: string[];
   activeEdgeId?: string;
   highlightedPath?: string[];
   highlightedAltColor?: string;
@@ -81,6 +83,8 @@ export const NetworkCanvas: React.FC<NetworkCanvasProps> = React.memo(({
   currentNodeId,
   visitedNodeIds = [],
   frontierNodeIds = [],
+  isolatedNodeIds = [],
+  disconnectedNodeIds = [],
   activeEdgeId,
   highlightedPath = [],
   highlightedAltColor,
@@ -100,6 +104,11 @@ export const NetworkCanvas: React.FC<NetworkCanvasProps> = React.memo(({
   const pathNodeSet = useMemo(() => new Set(highlightedPath), [highlightedPath]);
   const visitedSet = useMemo(() => new Set(visitedNodeIds), [visitedNodeIds]);
   const frontierSet = useMemo(() => new Set(frontierNodeIds), [frontierNodeIds]);
+  const isolatedSet = useMemo(() => new Set(isolatedNodeIds), [isolatedNodeIds]);
+  const disconnectedSet = useMemo(
+    () => new Set(disconnectedNodeIds),
+    [disconnectedNodeIds]
+  );
 
   // Build set of directed/undirected edge pairs in highlightedPath
   const pathEdgeSet = useMemo(() => {
@@ -121,6 +130,10 @@ export const NetworkCanvas: React.FC<NetworkCanvasProps> = React.memo(({
           visualState = 'failed';
         } else if (currentNodeId === n.id) {
           visualState = 'current';
+        } else if (isolatedSet.has(n.id)) {
+          visualState = 'isolated';
+        } else if (disconnectedSet.has(n.id)) {
+          visualState = 'disconnected';
         } else if (pathNodeSet.has(n.id)) {
           visualState = 'path';
         } else if (visitedSet.has(n.id)) {
@@ -151,6 +164,8 @@ export const NetworkCanvas: React.FC<NetworkCanvasProps> = React.memo(({
     [
       nodes,
       currentNodeId,
+      isolatedSet,
+      disconnectedSet,
       pathNodeSet,
       visitedSet,
       frontierSet,
@@ -280,9 +295,9 @@ export const NetworkCanvas: React.FC<NetworkCanvasProps> = React.memo(({
             className="hidden md:block"
             nodeColor={(n) => {
               const d = n.data as DeviceNodeData;
-              if (d?.status === 'failed') return '#DC2626';
+              if (d?.status === 'failed' || d?.visualState === 'disconnected') return '#DC2626';
+              if (d?.visualState === 'isolated' || d?.visualState === 'current') return '#D97706';
               if (d?.visualState === 'path') return '#4F46E5';
-              if (d?.visualState === 'current') return '#D97706';
               if (d?.visualState === 'visited') return '#16A34A';
               return '#D1D5DB';
             }}

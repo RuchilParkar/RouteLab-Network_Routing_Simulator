@@ -7,6 +7,7 @@ import {
   Eye,
   EyeOff,
   FastForward,
+  HeartPulse,
   Image as ImageIcon,
   Keyboard,
   Loader2,
@@ -41,6 +42,8 @@ import { useRouteLabStore } from '../store/useRouteLabStore';
 import type {
   AlgorithmId,
   EdgeStatus,
+  NetworkEdge,
+  NetworkNode,
   NodeStatus,
   NodeType,
 } from '../types/network';
@@ -50,6 +53,7 @@ import {
   parseImportedTopologyJson,
 } from '../utils/exportTopology';
 import { getResultStatusMeta } from '../utils/resultStatus';
+import { analyzeNetworkHealth } from '../utils/networkHealth';
 import { saveSessionState } from '../utils/storage';
 import { validateTopology } from '../utils/validation';
 import { verifySimulationResult } from '../utils/verifyResult';
@@ -57,6 +61,8 @@ import { verifySimulationResult } from '../utils/verifyResult';
 export type SimulatorMode = 'simulate' | 'edit' | 'fail' | 'alternatives';
 
 const ROUTE_COLORS = ['#4F46E5', '#16A34A', '#D97706', '#667085', '#4338CA'];
+const EMPTY_NODES: NetworkNode[] = [];
+const EMPTY_EDGES: NetworkEdge[] = [];
 
 interface SimulatorProps {
   mode?: SimulatorMode;
@@ -109,8 +115,8 @@ export const Simulator: React.FC<SimulatorProps> = ({
     topologies.find((t) => t.id === activeTopologyId) ??
     topologies[0] ??
     fallbackTopo;
-  const nodes = Array.isArray(topo.nodes) ? topo.nodes : [];
-  const edges = Array.isArray(topo.edges) ? topo.edges : [];
+  const nodes = Array.isArray(topo.nodes) ? topo.nodes : EMPTY_NODES;
+  const edges = Array.isArray(topo.edges) ? topo.edges : EMPTY_EDGES;
   const effectiveSourceId = nodes.some((n) => n.id === sourceNodeId)
     ? sourceNodeId
     : (nodes[0]?.id ?? '');
@@ -134,6 +140,7 @@ export const Simulator: React.FC<SimulatorProps> = ({
   // Canvas & UI controls
   const [fitViewTrigger, setFitViewTrigger] = useState<number>(0);
   const [shortcutsOpen, setShortcutsOpen] = useState<boolean>(false);
+  const [healthCheckActive, setHealthCheckActive] = useState<boolean>(false);
   const [isImporting, setIsImporting] = useState<boolean>(false);
   const importInputRef = useRef<HTMLInputElement | null>(null);
 
@@ -219,6 +226,18 @@ export const Simulator: React.FC<SimulatorProps> = ({
   const algoMod = ALGORITHM_MODULES[effectiveAlgorithm] ?? ALGORITHM_MODULES.dijkstra;
 
   const topoValidation = useMemo(() => validateTopology(topo), [topo]);
+
+  const liveHealthReport = useMemo(
+    () =>
+      analyzeNetworkHealth(
+        nodes,
+        edges,
+        effectiveSourceId,
+        effectiveDestinationId
+      ),
+    [nodes, edges, effectiveSourceId, effectiveDestinationId]
+  );
+  const healthReport = healthCheckActive ? liveHealthReport : null;
 
   const resultVerification = useMemo(() => {
     if (!player.result) return null;
@@ -667,27 +686,43 @@ export const Simulator: React.FC<SimulatorProps> = ({
           selectedNodeId={mode === 'edit' ? selectedNodeId : null}
           selectedEdgeId={mode === 'edit' ? selectedEdgeId : null}
           currentNodeId={
-            mode === 'simulate' ? player.currentStep?.currentNode : undefined
+            !healthReport && mode === 'simulate'
+              ? player.currentStep?.currentNode
+              : undefined
           }
           visitedNodeIds={
-            mode === 'simulate' ? player.currentStep?.visitedNodes : []
+            healthReport
+              ? healthReport.primaryComponentIds
+              : mode === 'simulate'
+                ? player.currentStep?.visitedNodes
+                : []
           }
           frontierNodeIds={
-            mode === 'simulate' ? player.currentStep?.frontierNodes : []
+            !healthReport && mode === 'simulate'
+              ? player.currentStep?.frontierNodes
+              : []
           }
+          isolatedNodeIds={healthReport?.isolatedNodeIds ?? []}
+          disconnectedNodeIds={healthReport?.disconnectedComponentIds ?? []}
           activeEdgeId={
-            mode === 'simulate' ? player.currentStep?.activeEdge : undefined
+            !healthReport && mode === 'simulate'
+              ? player.currentStep?.activeEdge
+              : undefined
           }
-          highlightedPath={canvasHighlightedPath}
+          highlightedPath={healthReport ? [] : canvasHighlightedPath}
           highlightedAltColor={
-            mode === 'alternatives' && activeAltPath
+            !healthReport && mode === 'alternatives' && activeAltPath
               ? ROUTE_COLORS[(activeAltPath.rank - 1) % ROUTE_COLORS.length]
               : undefined
           }
           tentativeDistances={
-            mode === 'simulate' ? player.currentStep?.distances : undefined
+            !healthReport && mode === 'simulate'
+              ? player.currentStep?.distances
+              : undefined
           }
-          packetNodeId={mode === 'simulate' ? player.packetNodeId : null}
+          packetNodeId={
+            !healthReport && mode === 'simulate' ? player.packetNodeId : null
+          }
           fitViewTrigger={fitViewTrigger}
           showEdgeWeights={showEdgeWeights}
           onNodeSelect={(id) => {
@@ -1122,6 +1157,26 @@ export const Simulator: React.FC<SimulatorProps> = ({
               <span className="hidden sm:inline">Weights</span>
             </button>
             <button
+              onClick={() => {
+                setHealthCheckActive((prev) => {
+                  const next = !prev;
+                  if (next) setPanelOpen(true);
+                  return next;
+                });
+              }}
+              aria-label="Network health check"
+              aria-pressed={healthCheckActive}
+              title="Run network connectivity & health check"
+              className={`inline-flex h-7 items-center gap-1 rounded-md px-2 text-xs transition-colors ${
+                healthCheckActive
+                  ? 'bg-[#EEF2FF] font-medium text-[#4F46E5]'
+                  : 'text-[#667085] hover:bg-[#F5F6F8] hover:text-[#252B36]'
+              }`}
+            >
+              <HeartPulse className="h-3.5 w-3.5" strokeWidth={1.5} />
+              <span className="hidden sm:inline">Health Check</span>
+            </button>
+            <button
               onClick={handleExportPng}
               aria-label="Export PNG"
               title="Export topology canvas as PNG"
@@ -1270,6 +1325,254 @@ export const Simulator: React.FC<SimulatorProps> = ({
           </div>
 
           <div className="flex-1 space-y-3 overflow-y-auto p-3 text-xs">
+            {/* NETWORK CONNECTIVITY SCORE & HEALTH CHECK REPORT */}
+            {healthReport ? (
+              <section
+                aria-label="Network health report"
+                className="rl-animate-in space-y-2.5 rounded-lg border border-[#E5E7EB] bg-[#FFFFFF] p-3"
+              >
+                <div className="flex items-center justify-between gap-2">
+                  <div className="flex items-center gap-1.5">
+                    <span
+                      className={`h-2 w-2 rounded-full ${
+                        healthReport.connectivityStatus === 'healthy'
+                          ? 'bg-[#16A34A]'
+                          : healthReport.connectivityStatus === 'warning'
+                            ? 'bg-[#D97706]'
+                            : 'bg-[#DC2626]'
+                      }`}
+                    />
+                    <span className="font-semibold text-[#252B36]">
+                      Network Health Check
+                    </span>
+                  </div>
+                  <button
+                    onClick={() => setHealthCheckActive(false)}
+                    className="text-[11px] font-medium text-[#4F46E5] hover:underline"
+                  >
+                    Clear highlights
+                  </button>
+                </div>
+
+                <div
+                  className={`rounded-md border px-2.5 py-1.5 text-xs font-medium ${
+                    healthReport.connectivityStatus === 'healthy'
+                      ? 'border-[#16A34A]/25 bg-[#F0FDF4] text-[#15803D]'
+                      : healthReport.connectivityStatus === 'warning'
+                        ? 'border-[#D97706]/30 bg-[#FFFBEB] text-[#B45309]'
+                        : 'border-[#DC2626]/25 bg-[#FEF2F2] text-[#B91C1C]'
+                  }`}
+                >
+                  {healthReport.statusLabel}
+                </div>
+
+                <div
+                  aria-label="Network connectivity score"
+                  className="space-y-1.5 rounded-md border border-[#E5E7EB] bg-[#F5F6F8] px-2.5 py-2 tabular-nums"
+                >
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="text-[11px] font-medium text-[#252B36]">
+                      Network Connectivity Score
+                    </span>
+                    <span
+                      className={`font-mono text-xs font-semibold ${
+                        healthReport.connectivityScore === null
+                          ? 'text-[#667085]'
+                          : healthReport.connectivityScore === 100
+                            ? 'text-[#15803D]'
+                            : healthReport.connectivityScore === 0
+                              ? 'text-[#B91C1C]'
+                              : 'text-[#B45309]'
+                      }`}
+                    >
+                      {healthReport.connectivityScoreLabel}
+                    </span>
+                  </div>
+                  <div
+                    role="progressbar"
+                    aria-label="Network connectivity score"
+                    aria-valuemin={0}
+                    aria-valuemax={100}
+                    aria-valuenow={healthReport.connectivityScore ?? 0}
+                    className="h-1.5 w-full overflow-hidden rounded-full bg-[#E5E7EB]"
+                  >
+                    <div
+                      className="h-full rounded-full bg-[#4F46E5] transition-all duration-200"
+                      style={{ width: `${healthReport.connectivityScore ?? 0}%` }}
+                    />
+                  </div>
+                  {healthReport.hasDirectedEdges && (
+                    <div className="text-[10.5px] text-[#667085]">
+                      Weakly connected pair reachability across active links.
+                    </div>
+                  )}
+                </div>
+
+                <div className="grid grid-cols-2 gap-2 tabular-nums">
+                  <div className="rounded-md border border-[#E5E7EB] bg-[#F5F6F8] px-2.5 py-1.5">
+                    <div className="text-[11px] text-[#667085]">Reachable pairs</div>
+                    <div className="mt-0.5 text-sm font-semibold text-[#252B36]">
+                      {healthReport.reachablePairs}
+                    </div>
+                  </div>
+                  <div className="rounded-md border border-[#E5E7EB] bg-[#F5F6F8] px-2.5 py-1.5">
+                    <div className="text-[11px] text-[#667085]">Total possible pairs</div>
+                    <div className="mt-0.5 text-sm font-semibold text-[#252B36]">
+                      {healthReport.totalPossiblePairs}
+                    </div>
+                  </div>
+                  <div className="rounded-md border border-[#E5E7EB] bg-[#F5F6F8] px-2.5 py-1.5">
+                    <div className="text-[11px] text-[#667085]">Connected components</div>
+                    <div className="mt-0.5 text-sm font-semibold text-[#252B36]">
+                      {healthReport.componentCount}
+                    </div>
+                  </div>
+                  <div className="rounded-md border border-[#E5E7EB] bg-[#F5F6F8] px-2.5 py-1.5">
+                    <div className="text-[11px] text-[#667085]">Isolated nodes</div>
+                    <div
+                      className={`mt-0.5 text-sm font-semibold ${
+                        healthReport.isolatedNodeIds.length > 0
+                          ? 'text-[#B45309]'
+                          : 'text-[#252B36]'
+                      }`}
+                    >
+                      {healthReport.isolatedNodeIds.length}
+                    </div>
+                  </div>
+                  <div className="rounded-md border border-[#E5E7EB] bg-[#F5F6F8] px-2.5 py-1.5">
+                    <div className="text-[11px] text-[#667085]">Total nodes</div>
+                    <div className="mt-0.5 text-sm font-semibold text-[#252B36]">
+                      {healthReport.totalNodes}
+                    </div>
+                  </div>
+                  <div className="rounded-md border border-[#E5E7EB] bg-[#F5F6F8] px-2.5 py-1.5">
+                    <div className="text-[11px] text-[#667085]">Total connections</div>
+                    <div className="mt-0.5 text-sm font-semibold text-[#252B36]">
+                      {healthReport.totalConnections}
+                    </div>
+                  </div>
+                </div>
+
+                <div className="flex items-center justify-between gap-2 rounded-md border border-[#E5E7EB] bg-[#F5F6F8] px-2.5 py-1.5">
+                  <span className="text-[#667085]">Source → Dest</span>
+                  <span
+                    className={`text-right font-medium ${
+                      healthReport.endpointsReachable === true
+                        ? 'text-[#15803D]'
+                        : healthReport.endpointsReachable === false
+                          ? 'text-[#B91C1C]'
+                          : 'text-[#667085]'
+                    }`}
+                  >
+                    {healthReport.endpointMessage}
+                  </span>
+                </div>
+
+                {healthReport.suggestions.length > 0 && (
+                  <div className="space-y-1 border-t border-[#E5E7EB] pt-2">
+                    <div className="text-[11px] font-medium text-[#252B36]">
+                      Suggestions
+                    </div>
+                    <ul className="list-disc space-y-1 pl-4 text-[11px] leading-relaxed text-[#667085]">
+                      {healthReport.suggestions.map((tip, idx) => (
+                        <li key={idx}>{tip}</li>
+                      ))}
+                    </ul>
+                  </div>
+                )}
+              </section>
+            ) : (
+              <section
+                aria-label="Network connectivity score"
+                className="space-y-2 rounded-lg border border-[#E5E7EB] bg-[#FFFFFF] p-2.5 tabular-nums"
+              >
+                <div className="flex items-center justify-between gap-2">
+                  <div className="flex items-center gap-1.5">
+                    <span
+                      className={`h-2 w-2 rounded-full ${
+                        liveHealthReport.connectivityScore === null
+                          ? 'bg-[#94A3B8]'
+                          : liveHealthReport.connectivityScore === 100
+                            ? 'bg-[#16A34A]'
+                            : liveHealthReport.connectivityScore === 0
+                              ? 'bg-[#DC2626]'
+                              : 'bg-[#D97706]'
+                      }`}
+                    />
+                    <span className="font-semibold text-[#252B36]">
+                      Network Connectivity Score
+                    </span>
+                  </div>
+                  <span
+                    className={`font-mono text-xs font-semibold ${
+                      liveHealthReport.connectivityScore === null
+                        ? 'text-[#667085]'
+                        : liveHealthReport.connectivityScore === 100
+                          ? 'text-[#15803D]'
+                          : liveHealthReport.connectivityScore === 0
+                            ? 'text-[#B91C1C]'
+                            : 'text-[#B45309]'
+                    }`}
+                  >
+                    {liveHealthReport.connectivityScoreLabel}
+                  </span>
+                </div>
+
+                <div
+                  role="progressbar"
+                  aria-label="Network connectivity score"
+                  aria-valuemin={0}
+                  aria-valuemax={100}
+                  aria-valuenow={liveHealthReport.connectivityScore ?? 0}
+                  className="h-1.5 w-full overflow-hidden rounded-full bg-[#E5E7EB]"
+                >
+                  <div
+                    className="h-full rounded-full bg-[#4F46E5] transition-all duration-200"
+                    style={{ width: `${liveHealthReport.connectivityScore ?? 0}%` }}
+                  />
+                </div>
+
+                <div className="grid grid-cols-2 gap-1.5 text-[11px]">
+                  <div className="flex items-center justify-between rounded-md border border-[#E5E7EB] bg-[#F5F6F8] px-2 py-1">
+                    <span className="text-[#667085]">Reachable pairs</span>
+                    <span className="font-mono font-semibold text-[#252B36]">
+                      {liveHealthReport.reachablePairs}
+                    </span>
+                  </div>
+                  <div className="flex items-center justify-between rounded-md border border-[#E5E7EB] bg-[#F5F6F8] px-2 py-1">
+                    <span className="text-[#667085]">Total possible pairs</span>
+                    <span className="font-mono font-semibold text-[#252B36]">
+                      {liveHealthReport.totalPossiblePairs}
+                    </span>
+                  </div>
+                  <div className="flex items-center justify-between rounded-md border border-[#E5E7EB] bg-[#F5F6F8] px-2 py-1">
+                    <span className="text-[#667085]">Connected components</span>
+                    <span className="font-mono font-semibold text-[#252B36]">
+                      {liveHealthReport.componentCount}
+                    </span>
+                  </div>
+                  <div className="flex items-center justify-between rounded-md border border-[#E5E7EB] bg-[#F5F6F8] px-2 py-1">
+                    <span className="text-[#667085]">Isolated nodes</span>
+                    <span
+                      className={`font-mono font-semibold ${
+                        liveHealthReport.isolatedNodeIds.length > 0
+                          ? 'text-[#B45309]'
+                          : 'text-[#252B36]'
+                      }`}
+                    >
+                      {liveHealthReport.isolatedNodeIds.length}
+                    </span>
+                  </div>
+                </div>
+
+                {liveHealthReport.hasDirectedEdges && (
+                  <div className="text-[10.5px] text-[#667085]">
+                    Weakly connected pair reachability across active links.
+                  </div>
+                )}
+              </section>
+            )}
+
             {/* SIMULATE PANEL */}
             {mode === 'simulate' && (
               <>

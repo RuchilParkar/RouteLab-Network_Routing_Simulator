@@ -17,6 +17,8 @@ export interface DeviceNodeData extends Record<string, unknown> {
     | 'path'
     | 'source'
     | 'destination'
+    | 'isolated'
+    | 'disconnected'
     | 'failed';
   tentativeDistance?: number;
   isSource?: boolean;
@@ -55,6 +57,14 @@ export const DeviceNode: React.FC<NodeProps> = React.memo(({ data, selected }) =
   if (isFailed) {
     surfaceClass = 'border-[#DC2626] bg-[#FEF2F2]';
     iconClass = 'border-[#DC2626]/25 bg-[#FFFFFF] text-[#DC2626]';
+  } else if (d.visualState === 'isolated') {
+    surfaceClass = 'border-[#D97706] bg-[#FFFBEB] ring-2 ring-[#D97706]/25';
+    iconClass = 'border-[#D97706]/30 bg-[#FFFFFF] text-[#B45309]';
+    statusDot = 'bg-[#D97706]';
+  } else if (d.visualState === 'disconnected') {
+    surfaceClass = 'border-[#DC2626] bg-[#FEF2F2] ring-2 ring-[#DC2626]/20';
+    iconClass = 'border-[#DC2626]/25 bg-[#FFFFFF] text-[#DC2626]';
+    statusDot = 'bg-[#DC2626]';
   } else if (d.visualState === 'current') {
     surfaceClass = 'border-[#D97706] bg-[#FFFBEB] ring-2 ring-[#D97706]/20';
     iconClass = 'border-[#D97706]/30 bg-[#FFFFFF] text-[#B45309]';
@@ -111,6 +121,16 @@ export const DeviceNode: React.FC<NodeProps> = React.memo(({ data, selected }) =
           {d.isDestination && (
             <span className="rounded border border-[#16A34A]/25 bg-[#F0FDF4] px-1 text-[#15803D]">
               DST
+            </span>
+          )}
+          {d.visualState === 'isolated' && !isFailed && (
+            <span className="rounded border border-[#D97706]/30 bg-[#FFFBEB] px-1 text-[#B45309]">
+              ISOLATED
+            </span>
+          )}
+          {d.visualState === 'disconnected' && !isFailed && (
+            <span className="rounded border border-[#DC2626]/25 bg-[#FEF2F2] px-1 text-[#B91C1C]">
+              SPLIT
             </span>
           )}
           {isFailed && (
