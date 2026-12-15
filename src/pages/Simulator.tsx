@@ -30,6 +30,7 @@ import {
   runAlgorithm,
   type AStarHeuristic,
 } from '../algorithms';
+import { EdgeCostEditor } from '../components/network/EdgeCostEditor';
 import { NetworkCanvas } from '../components/network/NetworkCanvas';
 import { notify } from '../components/ui/ToastBanner';
 import { ALGORITHM_LIST, ALGORITHM_MODULES } from '../data/algorithmModules';
@@ -501,6 +502,16 @@ export const Simulator: React.FC<SimulatorProps> = ({
   const handleFitView = useCallback(() => {
     setFitViewTrigger((c) => c + 1);
   }, []);
+
+  const handleApplyEdgeWeight = useCallback(
+    (edgeId: string, weight: number) => {
+      updateEdge(edgeId, { weight });
+      player.reset();
+      setPacketRecoveryNote(null);
+      notify(`Updated link weight to ${weight}`, 'success');
+    },
+    [updateEdge, player]
+  );
 
   const handleUndo = useCallback(() => {
     if (undo()) {
@@ -1310,7 +1321,9 @@ export const Simulator: React.FC<SimulatorProps> = ({
             sourceNodeId={effectiveSourceId}
             destinationNodeId={effectiveDestinationId}
             selectedNodeId={mode === 'edit' ? selectedNodeId : null}
-            selectedEdgeId={mode === 'edit' ? selectedEdgeId : null}
+            selectedEdgeId={
+              mode === 'edit' || mode === 'simulate' ? selectedEdgeId : null
+            }
             currentNodeId={
               !healthReport && mode === 'simulate'
                 ? player.currentStep?.currentNode
@@ -1368,6 +1381,12 @@ export const Simulator: React.FC<SimulatorProps> = ({
               if (mode === 'edit') {
                 setSelectedEdgeId(id);
                 if (id) setSelectedNodeId(null);
+              } else if (mode === 'simulate') {
+                setSelectedEdgeId(id);
+                if (id) {
+                  setSelectedNodeId(null);
+                  setPanelOpen(true);
+                }
               } else if (mode === 'fail' && id) {
                 const e = edges.find((edge) => edge.id === id);
                 if (e)
@@ -1857,6 +1876,18 @@ export const Simulator: React.FC<SimulatorProps> = ({
             {/* SIMULATE PANEL */}
             {mode === 'simulate' && (
               <>
+                {selectedEdge && (
+                  <EdgeCostEditor
+                    key={selectedEdge.id}
+                    edge={selectedEdge}
+                    sourceLabel={nodeLabel(selectedEdge.source)}
+                    destinationLabel={nodeLabel(selectedEdge.target)}
+                    onApplyWeight={handleApplyEdgeWeight}
+                    onClose={() => setSelectedEdgeId(null)}
+                    compact
+                  />
+                )}
+
                 {packetRecoveryNote && (
                   <div className="flex items-center justify-between gap-2 rounded border border-[#E59A42]/40 bg-[#FDF6EC] px-3 py-2 text-[#202A35]">
                     <span>{packetRecoveryNote}</span>
@@ -2485,80 +2516,14 @@ export const Simulator: React.FC<SimulatorProps> = ({
                   </div>
                 ) : selectedEdge ? (
                   <div className="space-y-2.5">
-                    <div className="flex items-center justify-between gap-2">
-                      <span className="font-semibold text-[#202A35]">
-                        Link Properties
-                      </span>
-                      <span className="rounded border border-[#D9D9D2] bg-[#F3F2ED]/80 px-1.5 py-0.5 font-mono text-[10.5px] text-[#68717D]">
-                        {selectedEdge.id}
-                      </span>
-                    </div>
-
-                    <div className="grid grid-cols-2 gap-2 rounded border border-[#D9D9D2] bg-[#F3F2ED]/65 p-2.5 text-[11px]">
-                      <div className="min-w-0">
-                        <div className="text-[#68717D]">Source</div>
-                        <div className="truncate font-medium text-[#202A35]">
-                          {nodeLabel(selectedEdge.source)}
-                        </div>
-                      </div>
-                      <div className="min-w-0">
-                        <div className="text-[#68717D]">Destination</div>
-                        <div className="truncate font-medium text-[#202A35]">
-                          {nodeLabel(selectedEdge.target)}
-                        </div>
-                      </div>
-                    </div>
-
-                    <div>
-                      <label htmlFor="edit-edge-weight" className="mb-1 block text-[11px] text-[#68717D]">
-                        Weight / Cost
-                      </label>
-                      <div className="flex gap-1.5">
-                        <button
-                          type="button"
-                          aria-label="Decrease link weight"
-                          onClick={() => {
-                            updateEdge(selectedEdge.id, {
-                              weight: selectedEdge.weight - 1,
-                            });
-                            player.reset();
-                            setPacketRecoveryNote(null);
-                          }}
-                          className="h-8 w-8 rounded border border-[#D9D9D2] bg-[#F3F2ED]/65 font-mono text-sm text-[#202A35] hover:bg-[#EAE9E3]"
-                        >
-                          −
-                        </button>
-                        <input
-                          id="edit-edge-weight"
-                          type="number"
-                          value={selectedEdge.weight}
-                          onChange={(e) => {
-                            const v = Number(e.target.value);
-                            if (Number.isFinite(v)) {
-                              updateEdge(selectedEdge.id, { weight: v });
-                              player.reset();
-                              setPacketRecoveryNote(null);
-                            }
-                          }}
-                          className="h-8 min-w-0 flex-1 rounded border border-[#D9D9D2] bg-[#FFFFFF] px-2.5 text-center font-mono tabular-nums text-[#202A35]"
-                        />
-                        <button
-                          type="button"
-                          aria-label="Increase link weight"
-                          onClick={() => {
-                            updateEdge(selectedEdge.id, {
-                              weight: selectedEdge.weight + 1,
-                            });
-                            player.reset();
-                            setPacketRecoveryNote(null);
-                          }}
-                          className="h-8 w-8 rounded border border-[#D9D9D2] bg-[#F3F2ED]/65 font-mono text-sm text-[#202A35] hover:bg-[#EAE9E3]"
-                        >
-                          +
-                        </button>
-                      </div>
-                    </div>
-                    <div className="grid grid-cols-2 gap-2">
+                    <EdgeCostEditor
+                      key={selectedEdge.id}
+                      edge={selectedEdge}
+                      sourceLabel={nodeLabel(selectedEdge.source)}
+                      destinationLabel={nodeLabel(selectedEdge.target)}
+                      onApplyWeight={handleApplyEdgeWeight}
+                    />
+                    <div className="grid grid-cols-2 gap-2 border-t border-[#D9D9D2] pt-2.5">
                       <div>
                         <label htmlFor="edit-edge-latency" className="mb-1 block text-[11px] text-[#68717D]">
                           Latency (ms)

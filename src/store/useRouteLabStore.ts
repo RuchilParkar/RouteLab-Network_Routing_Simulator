@@ -588,6 +588,9 @@ export const useRouteLabStore = create<RouteLabState>((set, get) => ({
 
   updateEdge: (id, patch, options) => {
     const topo = get().getActiveTopology();
+    const existing = topo.edges.find((e) => e.id === id);
+    if (!existing) return;
+
     const recordHistory = options?.recordHistory ?? true;
     const sanitized: Partial<NetworkEdge> = { ...patch };
     if (
@@ -606,9 +609,21 @@ export const useRouteLabStore = create<RouteLabState>((set, get) => ({
         ? Math.max(1, sanitized.bandwidth)
         : 1;
     }
+
+    const merged: NetworkEdge = { ...existing, ...sanitized };
+    const unchanged =
+      merged.weight === existing.weight &&
+      merged.latency === existing.latency &&
+      merged.bandwidth === existing.bandwidth &&
+      merged.status === existing.status &&
+      merged.directed === existing.directed &&
+      merged.source === existing.source &&
+      merged.target === existing.target;
+    if (unchanged) return;
+
     const updatedTopo: NetworkTopology = {
       ...topo,
-      edges: topo.edges.map((e) => (e.id === id ? { ...e, ...sanitized } : e)),
+      edges: topo.edges.map((e) => (e.id === id ? merged : e)),
       updatedAt: new Date().toISOString(),
     };
     const updated = get().topologies.map((t) =>

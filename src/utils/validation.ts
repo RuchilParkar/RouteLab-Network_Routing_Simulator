@@ -343,3 +343,62 @@ export function sanitizeImportedTopology(raw: unknown): {
 
   return { topology };
 }
+
+export interface EdgeWeightValidation {
+  valid: boolean;
+  value: number | null;
+  error?: string;
+  warning?: string;
+}
+
+/**
+ * Validates and parses user-entered edge weight input without silently coercing invalid or empty text to 0.
+ */
+export function validateEdgeWeightInput(raw: string | number): EdgeWeightValidation {
+  if (typeof raw === 'number') {
+    if (!Number.isFinite(raw)) {
+      return { valid: false, value: null, error: 'Weight must be a finite number.' };
+    }
+    const clean = Object.is(raw, -0) ? 0 : raw;
+    return {
+      valid: true,
+      value: clean,
+      ...(clean < 0
+        ? {
+            warning:
+              'Negative weights work with Bellman-Ford and Floyd-Warshall, not Dijkstra or A*.',
+          }
+        : {}),
+    };
+  }
+
+  const trimmed = raw.trim();
+  if (trimmed.length === 0) {
+    return {
+      valid: false,
+      value: null,
+      error: 'Weight is required and cannot be empty.',
+    };
+  }
+
+  const parsed = Number(trimmed);
+  if (!Number.isFinite(parsed)) {
+    return {
+      valid: false,
+      value: null,
+      error: 'Enter a valid finite number (NaN and Infinity are not allowed).',
+    };
+  }
+
+  const clean = Object.is(parsed, -0) ? 0 : parsed;
+  return {
+    valid: true,
+    value: clean,
+    ...(clean < 0
+      ? {
+          warning:
+            'Negative weights work with Bellman-Ford and Floyd-Warshall, not Dijkstra or A*.',
+        }
+      : {}),
+  };
+}
