@@ -95,26 +95,32 @@ export function renderTopologyToPngDataUrl(
   ctx.scale(scale, scale);
 
   // Background
-  ctx.fillStyle = '#F5F6F8';
+  ctx.fillStyle = '#F3F2ED';
   ctx.fillRect(0, 0, width, height);
 
-  // Subtle dot grid
-  ctx.fillStyle = '#D1D5DB';
-  for (let gx = 20; gx < width; gx += 20) {
-    for (let gy = 20; gy < height; gy += 20) {
-      ctx.beginPath();
-      ctx.arc(gx, gy, 0.9, 0, Math.PI * 2);
-      ctx.fill();
-    }
+  // Subtle technical grid
+  ctx.strokeStyle = '#E4E3DB';
+  ctx.lineWidth = 1;
+  for (let gx = 28; gx < width; gx += 28) {
+    ctx.beginPath();
+    ctx.moveTo(gx, 0);
+    ctx.lineTo(gx, height);
+    ctx.stroke();
+  }
+  for (let gy = 28; gy < height; gy += 28) {
+    ctx.beginPath();
+    ctx.moveTo(0, gy);
+    ctx.lineTo(width, gy);
+    ctx.stroke();
   }
 
   // Header metadata line
-  ctx.fillStyle = '#252B36';
-  ctx.font = '600 13px Inter, system-ui, sans-serif';
+  ctx.fillStyle = '#202A35';
+  ctx.font = '600 13px "IBM Plex Sans", system-ui, sans-serif';
   ctx.fillText(topology.name, 20, 26);
 
   if (options?.subtitle) {
-    ctx.fillStyle = '#667085';
+    ctx.fillStyle = '#68717D';
     ctx.font = '11px "JetBrains Mono", monospace';
     ctx.fillText(options.subtitle, 20, 44);
   }
@@ -153,17 +159,17 @@ export function renderTopologyToPngDataUrl(
     ctx.beginPath();
     if (isFailed) {
       ctx.setLineDash([6, 4]);
-      ctx.strokeStyle = '#DC2626';
+      ctx.strokeStyle = '#C84C45';
       ctx.lineWidth = 2;
     } else if (isDisabled) {
       ctx.setLineDash([3, 4]);
-      ctx.strokeStyle = '#D1D5DB';
+      ctx.strokeStyle = '#D9D9D2';
       ctx.lineWidth = 1.5;
     } else if (onPath) {
-      ctx.strokeStyle = '#4F46E5';
+      ctx.strokeStyle = '#315BEA';
       ctx.lineWidth = 3;
     } else {
-      ctx.strokeStyle = '#9CA3AF';
+      ctx.strokeStyle = '#8A929D';
       ctx.lineWidth = 1.75;
     }
     ctx.moveTo(x1, y1);
@@ -191,15 +197,15 @@ export function renderTopologyToPngDataUrl(
     ctx.font = '500 11px "JetBrains Mono", monospace';
     const pillW = Math.max(22, ctx.measureText(wText).width + 10);
     const pillH = 18;
-    ctx.fillStyle = isFailed ? '#FEF2F2' : onPath ? '#EEF2FF' : '#FFFFFF';
-    ctx.strokeStyle = isFailed ? '#DC2626' : onPath ? '#4F46E5' : '#D1D5DB';
+    ctx.fillStyle = isFailed ? '#FBEFEE' : onPath ? '#EBF0FD' : '#FFFFFF';
+    ctx.strokeStyle = isFailed ? '#C84C45' : onPath ? '#315BEA' : '#D9D9D2';
     ctx.lineWidth = 1;
     ctx.beginPath();
     ctx.roundRect(mx - pillW / 2, my - pillH / 2, pillW, pillH, 4);
     ctx.fill();
     ctx.stroke();
 
-    ctx.fillStyle = isFailed ? '#B91C1C' : onPath ? '#4338CA' : '#252B36';
+    ctx.fillStyle = isFailed ? '#C84C45' : onPath ? '#315BEA' : '#202A35';
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
     ctx.fillText(wText, mx, my + 0.5);
@@ -212,29 +218,29 @@ export function renderTopologyToPngDataUrl(
     const isFailed = node.status === 'failed';
     const onPath = !isFailed && pathNodeSet.has(node.id);
 
-    ctx.fillStyle = isFailed ? '#FEF2F2' : onPath ? '#EEF2FF' : '#FFFFFF';
-    ctx.strokeStyle = isFailed ? '#DC2626' : onPath ? '#4F46E5' : '#D1D5DB';
+    ctx.fillStyle = isFailed ? '#FBEFEE' : onPath ? '#EBF0FD' : '#FFFFFF';
+    ctx.strokeStyle = isFailed ? '#C84C45' : onPath ? '#315BEA' : '#D9D9D2';
     ctx.lineWidth = onPath || isFailed ? 1.5 : 1;
     ctx.beginPath();
-    ctx.roundRect(x, y, nodeW, nodeH, 10);
+    ctx.roundRect(x, y, nodeW, nodeH, 6);
     ctx.fill();
     ctx.stroke();
 
     // Header row
     ctx.textAlign = 'left';
     ctx.textBaseline = 'alphabetic';
-    ctx.fillStyle = '#667085';
+    ctx.fillStyle = '#68717D';
     ctx.font = '500 9.5px "JetBrains Mono", monospace';
     ctx.fillText(getDeviceTypeOption(node.type).label.toUpperCase(), x + 12, y + 18);
 
     if (options?.sourceNodeId === node.id) {
-      ctx.fillStyle = '#4F46E5';
+      ctx.fillStyle = '#315BEA';
       ctx.fillText('SRC', x + nodeW - 34, y + 18);
     } else if (options?.destinationNodeId === node.id) {
-      ctx.fillStyle = '#15803D';
+      ctx.fillStyle = '#25845A';
       ctx.fillText('DST', x + nodeW - 34, y + 18);
     } else if (isFailed) {
-      ctx.fillStyle = '#B91C1C';
+      ctx.fillStyle = '#C84C45';
       ctx.fillText('DOWN', x + nodeW - 40, y + 18);
     }
 

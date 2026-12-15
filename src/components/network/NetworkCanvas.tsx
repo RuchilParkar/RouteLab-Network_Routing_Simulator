@@ -32,6 +32,9 @@ export interface NetworkCanvasProps {
   frontierNodeIds?: string[];
   isolatedNodeIds?: string[];
   disconnectedNodeIds?: string[];
+  nodeDegreesMap?: Record<string, number>;
+  highestDegreeNodeIds?: string[];
+  degreeSelectedNodeId?: string | null;
   activeEdgeId?: string;
   highlightedPath?: string[];
   highlightedAltColor?: string;
@@ -86,6 +89,9 @@ export const NetworkCanvas: React.FC<NetworkCanvasProps> = React.memo(({
   frontierNodeIds = [],
   isolatedNodeIds = [],
   disconnectedNodeIds = [],
+  nodeDegreesMap,
+  highestDegreeNodeIds = [],
+  degreeSelectedNodeId = null,
   activeEdgeId,
   highlightedPath = [],
   highlightedAltColor,
@@ -110,6 +116,10 @@ export const NetworkCanvas: React.FC<NetworkCanvasProps> = React.memo(({
     () => new Set(disconnectedNodeIds),
     [disconnectedNodeIds]
   );
+  const highestDegreeSet = useMemo(
+    () => new Set(highestDegreeNodeIds),
+    [highestDegreeNodeIds]
+  );
 
   // Build set of directed/undirected edge pairs in highlightedPath
   const pathEdgeSet = useMemo(() => {
@@ -127,6 +137,9 @@ export const NetworkCanvas: React.FC<NetworkCanvasProps> = React.memo(({
     () =>
       nodes.map((n) => {
         let visualState: DeviceNodeData['visualState'] = 'idle';
+        const isHighestDegree = highestDegreeSet.has(n.id);
+        const isDegreeSelected = degreeSelectedNodeId === n.id;
+
         if (n.status === 'failed') {
           visualState = 'failed';
         } else if (currentNodeId === n.id) {
@@ -135,6 +148,8 @@ export const NetworkCanvas: React.FC<NetworkCanvasProps> = React.memo(({
           visualState = 'isolated';
         } else if (disconnectedSet.has(n.id)) {
           visualState = 'disconnected';
+        } else if (isHighestDegree && !isDegreeSelected) {
+          visualState = 'highest-degree';
         } else if (pathNodeSet.has(n.id)) {
           visualState = 'path';
         } else if (visitedSet.has(n.id)) {
@@ -147,7 +162,7 @@ export const NetworkCanvas: React.FC<NetworkCanvasProps> = React.memo(({
           id: n.id,
           type: 'device',
           position: n.position,
-          selected: selectedNodeId === n.id,
+          selected: selectedNodeId === n.id || isDegreeSelected,
           draggable: editable,
           data: {
             nodeId: n.id,
@@ -157,6 +172,9 @@ export const NetworkCanvas: React.FC<NetworkCanvasProps> = React.memo(({
             ip: n.metadata?.ip,
             visualState,
             tentativeDistance: tentativeDistances ? tentativeDistances[n.id] : undefined,
+            degreeValue: nodeDegreesMap ? nodeDegreesMap[n.id] : undefined,
+            isHighestDegree,
+            isDegreeSelected,
             isSource: sourceNodeId === n.id,
             isDestination: destinationNodeId === n.id,
             hasPacket: packetNodeId === n.id,
@@ -168,6 +186,9 @@ export const NetworkCanvas: React.FC<NetworkCanvasProps> = React.memo(({
       currentNodeId,
       isolatedSet,
       disconnectedSet,
+      highestDegreeSet,
+      degreeSelectedNodeId,
+      nodeDegreesMap,
       pathNodeSet,
       visitedSet,
       frontierSet,
@@ -209,12 +230,12 @@ export const NetworkCanvas: React.FC<NetworkCanvasProps> = React.memo(({
                 type: MarkerType.ArrowClosed,
                 color:
                   visualState === 'failed'
-                    ? '#DC2626'
+                    ? '#C84C45'
                     : visualState === 'path'
-                      ? '#4F46E5'
+                      ? '#315BEA'
                       : visualState === 'exploring'
-                        ? '#D97706'
-                        : '#667085',
+                        ? '#E59A42'
+                        : '#68717D',
               }
             : undefined,
           data: {
@@ -256,7 +277,7 @@ export const NetworkCanvas: React.FC<NetworkCanvasProps> = React.memo(({
 
   return (
     <div
-      className={`w-full overflow-hidden rounded-xl border border-[#E5E7EB] bg-[#F5F6F8] ${className}`}
+      className={`w-full overflow-hidden rounded-md border border-[#D9D9D2] bg-[#F3F2ED] ${className}`}
     >
       <ReactFlow
         nodes={flowNodes}
@@ -286,10 +307,10 @@ export const NetworkCanvas: React.FC<NetworkCanvasProps> = React.memo(({
       >
         <FitViewSync trigger={fitViewTrigger} />
         <Background
-          variant={BackgroundVariant.Dots}
-          gap={20}
-          size={1.2}
-          color="#D1D5DB"
+          variant={BackgroundVariant.Lines}
+          gap={28}
+          lineWidth={1}
+          color="#E4E3DB"
         />
         <Controls showInteractive={false} />
         {showMiniMap && (
@@ -297,13 +318,13 @@ export const NetworkCanvas: React.FC<NetworkCanvasProps> = React.memo(({
             className="hidden md:block"
             nodeColor={(n) => {
               const d = n.data as DeviceNodeData;
-              if (d?.status === 'failed' || d?.visualState === 'disconnected') return '#DC2626';
-              if (d?.visualState === 'isolated' || d?.visualState === 'current') return '#D97706';
-              if (d?.visualState === 'path') return '#4F46E5';
-              if (d?.visualState === 'visited') return '#16A34A';
-              return '#D1D5DB';
+              if (d?.status === 'failed' || d?.visualState === 'disconnected') return '#C84C45';
+              if (d?.visualState === 'isolated' || d?.visualState === 'current') return '#E59A42';
+              if (d?.visualState === 'path' || d?.isHighestDegree || d?.isDegreeSelected) return '#315BEA';
+              if (d?.visualState === 'visited') return '#25845A';
+              return '#BFC0B8';
             }}
-            maskColor="rgba(245, 246, 248, 0.72)"
+            maskColor="rgba(243, 242, 237, 0.72)"
           />
         )}
       </ReactFlow>

@@ -1,8 +1,46 @@
 import { runBFS } from '../algorithms/bfs';
 import { buildActiveGraph } from '../algorithms/types';
-import type { NetworkEdge, NetworkNode } from '../types/network';
+import { normalizeDeviceType } from '../data/deviceTypes';
+import type {
+  DeviceType,
+  NetworkEdge,
+  NetworkNode,
+  NodeStatus,
+} from '../types/network';
 
 export type HealthSeverity = 'healthy' | 'warning' | 'error';
+
+export interface NodeDegreeEntry {
+  nodeId: string;
+  label: string;
+  deviceType: DeviceType;
+  status: NodeStatus;
+  /**
+   * Total degree along active links between active endpoints:
+   * undirected edges add 1 per connected endpoint (2 for a self-loop);
+   * directed edges contribute total degree = inDegree + outDegree.
+   */
+  degree: number;
+  inDegree: number;
+  outDegree: number;
+  isIsolated: boolean;
+  isHighest: boolean;
+  isLowest: boolean;
+}
+
+export interface NodeDegreeAnalysis {
+  nodeDegrees: NodeDegreeEntry[];
+  highestDegree: number | null;
+  lowestDegree: number | null;
+  averageDegree: number | null;
+  averageDegreeLabel: string;
+  highestDegreeNodeIds: string[];
+  lowestDegreeNodeIds: string[];
+  highestDegreeLabel: string;
+  lowestDegreeLabel: string;
+  isolatedCount: number;
+  hasDirectedEdges: boolean;
+}
 
 export interface NetworkHealthReport {
   totalNodes: number;
@@ -30,6 +68,7 @@ export interface NetworkHealthReport {
   connectivityStatus: HealthSeverity;
   statusLabel: string;
   suggestions: string[];
+  degreeAnalysis: NodeDegreeAnalysis;
 }
 
 /**
@@ -88,6 +127,19 @@ export function analyzeNetworkHealth(
       suggestions: [
         'Add at least two nodes and link them in Edit mode to run routing simulations.',
       ],
+      degreeAnalysis: {
+        nodeDegrees: [],
+        highestDegree: null,
+        lowestDegree: null,
+        averageDegree: null,
+        averageDegreeLabel: 'N/A',
+        highestDegreeNodeIds: [],
+        lowestDegreeNodeIds: [],
+        highestDegreeLabel: 'N/A',
+        lowestDegreeLabel: 'N/A',
+        isolatedCount: 0,
+        hasDirectedEdges: false,
+      },
     };
   }
 
@@ -286,6 +338,88 @@ export function analyzeNetworkHealth(
     rawConnectivityScore === null ? null : Math.round(rawConnectivityScore * 10) / 10;
   const connectivityScoreLabel = formatConnectivityScore(connectivityScore);
 
+  // Node degree analysis reusing activeEdges from buildActiveGraph
+  const totalDegreeMap = new Map<string, number>();
+  const inDegreeMap = new Map<string, number>();
+  const outDegreeMap = new Map<string, number>();
+  for (const node of nodes) {
+    totalDegreeMap.set(node.id, 0);
+    inDegreeMap.set(node.id, 0);
+    outDegreeMap.set(node.id, 0);
+  }
+  for (const edge of activeEdges) {
+    totalDegreeMap.set(edge.source, (totalDegreeMap.get(edge.source) ?? 0) + 1);
+    totalDegreeMap.set(edge.target, (totalDegreeMap.get(edge.target) ?? 0) + 1);
+    if (edge.directed) {
+      outDegreeMap.set(edge.source, (outDegreeMap.get(edge.source) ?? 0) + 1);
+      inDegreeMap.set(edge.target, (inDegreeMap.get(edge.target) ?? 0) + 1);
+    }
+  }
+
+  let highestDegree = -Infinity;
+  let lowestDegree = Infinity;
+  let sumDegree = 0;
+  for (const node of nodes) {
+    const deg = totalDegreeMap.get(node.id) ?? 0;
+    if (deg > highestDegree) highestDegree = deg;
+    if (deg < lowestDegree) lowestDegree = deg;
+    sumDegree += deg;
+  }
+
+  const highestDegreeNodeIds = nodes
+    .filter((n) => (totalDegreeMap.get(n.id) ?? 0) === highestDegree)
+    .map((n) => n.id);
+  const lowestDegreeNodeIds = nodes
+    .filter((n) => (totalDegreeMap.get(n.id) ?? 0) === lowestDegree)
+    .map((n) => n.id);
+
+  const highestSet = new Set(highestDegreeNodeIds);
+  const lowestSet = new Set(lowestDegreeNodeIds);
+
+  const nodeDegrees: NodeDegreeEntry[] = nodes
+    .map((node) => {
+      const deg = totalDegreeMap.get(node.id) ?? 0;
+      return {
+        nodeId: node.id,
+        label: node.label,
+        deviceType: normalizeDeviceType(node.type),
+        status: node.status,
+        degree: deg,
+        inDegree: inDegreeMap.get(node.id) ?? 0,
+        outDegree: outDegreeMap.get(node.id) ?? 0,
+        isIsolated: deg === 0,
+        isHighest: highestSet.has(node.id),
+        isLowest: lowestSet.has(node.id),
+      };
+    })
+    .sort((a, b) => b.degree - a.degree || a.label.localeCompare(b.label));
+
+  const averageDegree = Math.round((sumDegree / nodes.length) * 10) / 10;
+  const averageDegreeLabel = Number.isInteger(averageDegree)
+    ? String(averageDegree)
+    : averageDegree.toFixed(1);
+
+  const formatExtremumLabel = (ids: string[], degValue: number): string => {
+    if (ids.length === 0) return 'N/A';
+    const first = labelOf(ids[0]);
+    const extra = ids.length > 1 ? ` +${ids.length - 1}` : '';
+    return `${first}${extra} (${degValue})`;
+  };
+
+  const degreeAnalysis: NodeDegreeAnalysis = {
+    nodeDegrees,
+    highestDegree,
+    lowestDegree,
+    averageDegree,
+    averageDegreeLabel,
+    highestDegreeNodeIds,
+    lowestDegreeNodeIds,
+    highestDegreeLabel: formatExtremumLabel(highestDegreeNodeIds, highestDegree),
+    lowestDegreeLabel: formatExtremumLabel(lowestDegreeNodeIds, lowestDegree),
+    isolatedCount: nodeDegrees.filter((e) => e.isIsolated).length,
+    hasDirectedEdges,
+  };
+
   return {
     totalNodes,
     activeNodes,
@@ -307,5 +441,6 @@ export function analyzeNetworkHealth(
     connectivityStatus,
     statusLabel,
     suggestions,
+    degreeAnalysis,
   };
 }

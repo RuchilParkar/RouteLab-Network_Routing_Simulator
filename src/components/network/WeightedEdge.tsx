@@ -39,29 +39,29 @@ export const WeightedEdge: React.FC<EdgeProps> = React.memo(({
   const isFailed = d.status === 'failed' || d.visualState === 'failed';
   const isDisabled = d.status === 'disabled' || d.visualState === 'disabled';
 
-  let stroke = '#9CA3AF';
+  let stroke = '#8A929D';
   let strokeWidth = 1.75;
   let strokeDasharray: string | undefined;
 
   if (isFailed) {
-    stroke = '#DC2626';
+    stroke = '#C84C45';
     strokeWidth = 2;
     strokeDasharray = '6 4';
   } else if (isDisabled) {
-    stroke = '#D1D5DB';
+    stroke = '#D9D9D2';
     strokeWidth = 1.5;
     strokeDasharray = '3 4';
   } else if (d.visualState === 'path') {
-    stroke = '#4F46E5';
+    stroke = '#315BEA';
     strokeWidth = 3;
   } else if (d.visualState === 'alt' && d.altColor) {
     stroke = d.altColor;
     strokeWidth = 2.75;
   } else if (d.visualState === 'exploring') {
-    stroke = '#D97706';
+    stroke = '#E59A42';
     strokeWidth = 2.75;
   } else if (selected) {
-    stroke = '#4F46E5';
+    stroke = '#315BEA';
     strokeWidth = 2.5;
   }
 
@@ -87,18 +87,18 @@ export const WeightedEdge: React.FC<EdgeProps> = React.memo(({
               transform: `translate(-50%, -50%) translate(${labelX}px,${labelY}px)`,
               pointerEvents: 'none',
             }}
-            className={`nodrag nopan rounded-md border px-1.5 py-0.5 font-mono text-[11px] font-medium tabular-nums transition-colors duration-150 ${
+            className={`nodrag nopan rounded border px-1.5 py-0.5 font-mono text-[11px] font-medium tabular-nums transition-colors duration-150 ${
               isFailed
-                ? 'border-[#DC2626]/35 bg-[#FEF2F2] text-[#B91C1C] line-through'
+                ? 'border-[#C84C45]/40 bg-[#FBEFEE] text-[#C84C45] line-through'
                 : isDisabled
-                  ? 'border-[#E5E7EB] bg-[#F5F6F8] text-[#667085]'
+                  ? 'border-[#D9D9D2] bg-[#EAE9E3] text-[#68717D]'
                   : d.visualState === 'path'
-                    ? 'border-[#4F46E5] bg-[#EEF2FF] text-[#4338CA]'
+                    ? 'border-[#315BEA] bg-[#EBF0FD] text-[#315BEA]'
                     : d.visualState === 'exploring'
-                      ? 'border-[#D97706] bg-[#FFFBEB] text-[#B45309]'
+                      ? 'border-[#E59A42] bg-[#FDF6EC] text-[#9A5B13]'
                       : selected
-                        ? 'border-[#4F46E5] bg-[#EEF2FF] text-[#4338CA]'
-                        : 'border-[#D1D5DB] bg-[#FFFFFF] text-[#252B36]'
+                        ? 'border-[#315BEA] bg-[#EBF0FD] text-[#315BEA]'
+                        : 'border-[#D9D9D2] bg-[#FFFFFF] text-[#202A35]'
             }`}
           >
             {d.weight}

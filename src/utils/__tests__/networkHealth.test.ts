@@ -1,5 +1,6 @@
-import { describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { createSampleTopology } from '../../data/sampleNetwork';
+import { useRouteLabStore } from '../../store/useRouteLabStore';
 import type { NetworkEdge, NetworkNode } from '../../types/network';
 import { analyzeNetworkHealth } from '../networkHealth';
 
@@ -231,5 +232,167 @@ describe('Network Connectivity Score', () => {
     expect(afterDeleteIsolated.totalPossiblePairs).toBe(1);
     expect(afterDeleteIsolated.reachablePairs).toBe(1);
     expect(afterDeleteIsolated.connectivityScore).toBe(100);
+  });
+});
+
+function createMemoryStorage(): Storage {
+  const store = new Map<string, string>();
+  return {
+    get length() {
+      return store.size;
+    },
+    clear() {
+      store.clear();
+    },
+    getItem(key: string) {
+      return store.get(key) ?? null;
+    },
+    key(index: number) {
+      return Array.from(store.keys())[index] ?? null;
+    },
+    removeItem(key: string) {
+      store.delete(key);
+    },
+    setItem(key: string, value: string) {
+      store.set(key, value);
+    },
+  };
+}
+
+describe('Node Degree Analysis', () => {
+  beforeEach(() => {
+    vi.stubGlobal('localStorage', createMemoryStorage());
+    useRouteLabStore.getState().resetToSampleTopology();
+  });
+
+  afterEach(() => {
+    vi.unstubAllGlobals();
+  });
+
+  it('handles empty and single-node graphs safely', () => {
+    const empty = analyzeNetworkHealth([], []).degreeAnalysis;
+    expect(empty.nodeDegrees).toEqual([]);
+    expect(empty.highestDegree).toBeNull();
+    expect(empty.lowestDegree).toBeNull();
+    expect(empty.averageDegree).toBeNull();
+    expect(empty.averageDegreeLabel).toBe('N/A');
+    expect(empty.isolatedCount).toBe(0);
+
+    const soloNode: NetworkNode = {
+      id: 'solo',
+      label: 'Solo-FW',
+      type: 'firewall',
+      position: { x: 0, y: 0 },
+      status: 'active',
+    };
+    const single = analyzeNetworkHealth([soloNode], []).degreeAnalysis;
+    expect(single.nodeDegrees).toHaveLength(1);
+    expect(single.nodeDegrees[0]).toMatchObject({
+      nodeId: 'solo',
+      label: 'Solo-FW',
+      deviceType: 'firewall',
+      degree: 0,
+      isIsolated: true,
+      isHighest: true,
+      isLowest: true,
+    });
+    expect(single.highestDegree).toBe(0);
+    expect(single.lowestDegree).toBe(0);
+    expect(single.averageDegreeLabel).toBe('0');
+    expect(single.isolatedCount).toBe(1);
+  });
+
+  it('calculates degrees, highest/lowest/average insights, and isolated counts across device types', () => {
+    const nodes: NetworkNode[] = [
+      { id: 'sw1', label: 'Core-SW', type: 'switch', position: { x: 200, y: 100 }, status: 'active' },
+      { id: 'r1', label: 'Edge-R', type: 'router', position: { x: 100, y: 100 }, status: 'active' },
+      { id: 'fw1', label: 'Perimeter-FW', type: 'firewall', position: { x: 300, y: 100 }, status: 'active' },
+      { id: 'srv1', label: 'App-SRV', type: 'server', position: { x: 200, y: 200 }, status: 'active' },
+      { id: 'pc1', label: 'User-PC', type: 'pc', position: { x: 50, y: 220 }, status: 'active' },
+    ];
+    const edges: NetworkEdge[] = [
+      { id: 'e1', source: 'sw1', target: 'r1', weight: 2, latency: 2, bandwidth: 1000, status: 'active', directed: false },
+      { id: 'e2', source: 'sw1', target: 'fw1', weight: 3, latency: 3, bandwidth: 1000, status: 'active', directed: false },
+      { id: 'e3', source: 'sw1', target: 'srv1', weight: 1, latency: 1, bandwidth: 1000, status: 'active', directed: false },
+    ];
+
+    const da = analyzeNetworkHealth(nodes, edges).degreeAnalysis;
+    expect(da.highestDegree).toBe(3);
+    expect(da.highestDegreeNodeIds).toEqual(['sw1']);
+    expect(da.lowestDegree).toBe(0);
+    expect(da.lowestDegreeNodeIds).toEqual(['pc1']);
+    expect(da.isolatedCount).toBe(1);
+    // Sum = 3 + 1 + 1 + 1 + 0 = 6 => avg = 1.2
+    expect(da.averageDegree).toBe(1.2);
+    expect(da.averageDegreeLabel).toBe('1.2');
+    expect(da.nodeDegrees[0]).toMatchObject({
+      nodeId: 'sw1',
+      deviceType: 'switch',
+      degree: 3,
+      isHighest: true,
+    });
+  });
+
+  it('updates degrees dynamically when adding/deleting nodes and edges via store', () => {
+    const store = useRouteLabStore.getState();
+    const initialTopo = store.getActiveTopology();
+    const initialDa = analyzeNetworkHealth(initialTopo.nodes, initialTopo.edges).degreeAnalysis;
+    // Sample 6-node, 7-edge backbone => total degree sum = 14, avg = 2.3, top = 3 (n2, n4)
+    expect(initialDa.highestDegree).toBe(3);
+    expect(initialDa.highestDegreeNodeIds.sort()).toEqual(['n2', 'n4']);
+    expect(initialDa.averageDegree).toBe(2.3);
+
+    // Add a Switch node + connect two links -> swId becomes deg 2
+    const swId = store.addNode('switch', { x: 400, y: 400 }, 'Core-SW');
+    const e1 = store.addEdge(swId, 'n1', 3);
+    const e2 = store.addEdge(swId, 'n4', 2);
+    expect(e1).toBeTruthy();
+    expect(e2).toBeTruthy();
+
+    let topo = useRouteLabStore.getState().getActiveTopology();
+    let da = analyzeNetworkHealth(topo.nodes, topo.edges).degreeAnalysis;
+    expect(da.highestDegree).toBe(4); // n4 gained a link -> deg 4
+    expect(da.highestDegreeNodeIds).toEqual(['n4']);
+    expect(da.nodeDegrees.find((d) => d.nodeId === swId)?.degree).toBe(2);
+
+    // Delete one edge -> n4 drops back to 3, swId drops to 1
+    useRouteLabStore.getState().deleteEdge(e2!);
+    topo = useRouteLabStore.getState().getActiveTopology();
+    da = analyzeNetworkHealth(topo.nodes, topo.edges).degreeAnalysis;
+    expect(da.highestDegree).toBe(3);
+    expect(da.nodeDegrees.find((d) => d.nodeId === swId)?.degree).toBe(1);
+
+    // Delete added node -> returns cleanly to 6 nodes
+    useRouteLabStore.getState().deleteNode(swId);
+    topo = useRouteLabStore.getState().getActiveTopology();
+    da = analyzeNetworkHealth(topo.nodes, topo.edges).degreeAnalysis;
+    expect(da.nodeDegrees).toHaveLength(6);
+    expect(da.averageDegree).toBe(2.3);
+  });
+
+  it('handles self-loops, duplicate/parallel edges, and directed total degree consistently', () => {
+    const nodes: NetworkNode[] = [
+      { id: 'a', label: 'Router-A', type: 'router', position: { x: 0, y: 0 }, status: 'active' },
+      { id: 'b', label: 'Server-B', type: 'server', position: { x: 180, y: 0 }, status: 'active' },
+    ];
+    const edges: NetworkEdge[] = [
+      // Duplicate / parallel edges between a and b
+      { id: 'e1', source: 'a', target: 'b', weight: 2, latency: 2, bandwidth: 1000, status: 'active', directed: true },
+      { id: 'e2', source: 'a', target: 'b', weight: 5, latency: 4, bandwidth: 1000, status: 'active', directed: false },
+      // Self-loop on a (adds 2 incident endpoints to total degree)
+      { id: 'e3', source: 'a', target: 'a', weight: 1, latency: 1, bandwidth: 1000, status: 'active', directed: false },
+    ];
+
+    const da = analyzeNetworkHealth(nodes, edges).degreeAnalysis;
+    expect(da.hasDirectedEdges).toBe(true);
+    const entryA = da.nodeDegrees.find((d) => d.nodeId === 'a');
+    const entryB = da.nodeDegrees.find((d) => d.nodeId === 'b');
+    // a: 1 (e1 out) + 1 (e2) + 2 (e3 loop) = 4
+    expect(entryA).toMatchObject({ degree: 4, outDegree: 1, inDegree: 0, isIsolated: false });
+    // b: 1 (e1 in) + 1 (e2) = 2
+    expect(entryB).toMatchObject({ degree: 2, inDegree: 1, outDegree: 0, isIsolated: false });
+    expect(da.highestDegree).toBe(4);
+    expect(da.lowestDegree).toBe(2);
+    expect(da.averageDegree).toBe(3);
   });
 });

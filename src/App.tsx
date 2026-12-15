@@ -108,14 +108,14 @@ export function App() {
               fallback={
                 <div
                   role="status"
-                  className="mx-auto max-w-[1360px] space-y-4 p-4 sm:p-6"
+                  className="mx-auto max-w-[1400px] space-y-4 p-4 sm:p-6"
                 >
-                  <div className="flex items-center gap-2 text-xs font-medium text-[#667085]">
-                    <Loader2 className="h-4 w-4 animate-spin text-[#4F46E5]" strokeWidth={1.5} />
+                  <div className="flex items-center gap-2 text-xs font-medium text-[#68717D]">
+                    <Loader2 className="h-4 w-4 animate-spin text-[#315BEA]" strokeWidth={1.5} />
                     <span>Loading view...</span>
                   </div>
-                  <div className="h-32 rounded-xl border border-[#E5E7EB] bg-[#FFFFFF]" />
-                  <div className="h-64 rounded-xl border border-[#E5E7EB] bg-[#FFFFFF]" />
+                  <div className="h-28 rounded-md border border-[#D9D9D2] bg-[#FFFFFF]" />
+                  <div className="h-64 rounded-md border border-[#D9D9D2] bg-[#FFFFFF]" />
                 </div>
               }
             >

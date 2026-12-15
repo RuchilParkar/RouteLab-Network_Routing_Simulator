@@ -209,22 +209,22 @@ export const Quiz: React.FC = () => {
                   </StatusBadge>
                 </div>
               )}
-              <h1 className="text-lg font-semibold leading-snug tracking-tight text-[#252B36] sm:text-xl">
+              <h1 className="text-lg font-semibold leading-snug tracking-tight text-[#202A35] sm:text-xl">
                 Routing & Algorithms Assessment
               </h1>
-              <p className="mt-1.5 max-w-2xl text-xs leading-relaxed text-[#667085]">
+              <p className="mt-1.5 max-w-2xl text-xs leading-relaxed text-[#68717D]">
                 Practice concepts across graph theory, Dijkstra, Bellman-Ford, BFS, DFS, shortest paths, network routing, and complexity. Question order and options are shuffled on each attempt.
               </p>
             </div>
           </div>
 
-          <div className="mt-5 grid grid-cols-1 gap-4 border-t border-[#E5E7EB] pt-5 sm:grid-cols-2">
+          <div className="mt-5 grid grid-cols-1 gap-4 border-t border-[#D9D9D2] pt-5 sm:grid-cols-2">
             {/* Difficulty Selector */}
             <div>
-              <label className="mb-2 block text-xs font-medium text-[#252B36]">
+              <label className="mb-2 block text-xs font-medium text-[#202A35]">
                 Difficulty level
               </label>
-              <div className="grid grid-cols-3 gap-1 rounded-lg border border-[#E5E7EB] bg-[#F5F6F8] p-1">
+              <div className="grid grid-cols-3 gap-1 rounded border border-[#D9D9D2] bg-[#EAE9E3]/80 p-0.5">
                 {DIFFICULTIES.map((diff) => {
                   const active = session.difficulty === diff;
                   return (
@@ -233,10 +233,10 @@ export const Quiz: React.FC = () => {
                       onClick={() =>
                         setSession((prev) => ({ ...prev, difficulty: diff }))
                       }
-                      className={`rounded-md py-1.5 text-xs font-medium transition-colors duration-150 ${
+                      className={`rounded-sm py-1.5 text-xs transition-colors duration-150 ${
                         active
-                          ? 'bg-[#FFFFFF] text-[#4F46E5]'
-                          : 'text-[#667085] hover:text-[#252B36]'
+                          ? 'bg-[#FFFFFF] font-semibold text-[#315BEA]'
+                          : 'font-medium text-[#68717D] hover:text-[#202A35]'
                       }`}
                     >
                       {diff}
@@ -244,17 +244,17 @@ export const Quiz: React.FC = () => {
                   );
                 })}
               </div>
-              <p className="mt-1.5 text-xs tabular-nums text-[#667085]">
+              <p className="mt-1.5 text-xs tabular-nums text-[#68717D]">
                 {availableForDiff} questions in {session.difficulty} pool
               </p>
             </div>
 
             {/* Count Selector */}
             <div>
-              <label className="mb-2 block text-xs font-medium text-[#252B36]">
+              <label className="mb-2 block text-xs font-medium text-[#202A35]">
                 Question count
               </label>
-              <div className="grid grid-cols-4 gap-1 rounded-lg border border-[#E5E7EB] bg-[#F5F6F8] p-1">
+              <div className="grid grid-cols-4 gap-1 rounded border border-[#D9D9D2] bg-[#EAE9E3]/80 p-0.5">
                 {QUESTION_COUNTS.map((cnt) => {
                   const active = session.questionCount === cnt;
                   return (
@@ -263,10 +263,10 @@ export const Quiz: React.FC = () => {
                       onClick={() =>
                         setSession((prev) => ({ ...prev, questionCount: cnt }))
                       }
-                      className={`rounded-md py-1.5 text-xs font-medium tabular-nums transition-colors duration-150 ${
+                      className={`rounded-sm py-1.5 text-xs tabular-nums transition-colors duration-150 ${
                         active
-                          ? 'bg-[#FFFFFF] text-[#4F46E5]'
-                          : 'text-[#667085] hover:text-[#252B36]'
+                          ? 'bg-[#FFFFFF] font-semibold text-[#315BEA]'
+                          : 'font-medium text-[#68717D] hover:text-[#202A35]'
                       }`}
                     >
                       {cnt} Qs
@@ -274,14 +274,14 @@ export const Quiz: React.FC = () => {
                   );
                 })}
               </div>
-              <p className="mt-1.5 text-xs text-[#667085]">
+              <p className="mt-1.5 text-xs text-[#68717D]">
                 Explanations shown immediately after each selection.
               </p>
             </div>
           </div>
 
-          <div className="mt-5 flex flex-wrap items-center justify-between gap-3 border-t border-[#E5E7EB] pt-5">
-            <div className="flex flex-wrap items-center gap-1.5 text-xs text-[#667085]">
+          <div className="mt-5 flex flex-wrap items-center justify-between gap-3 border-t border-[#D9D9D2] pt-5">
+            <div className="flex flex-wrap items-center gap-1.5 text-xs text-[#68717D]">
               <span>Topics:</span>
               {[
                 'Graph Theory',
@@ -295,7 +295,7 @@ export const Quiz: React.FC = () => {
               ].map((t) => (
                 <span
                   key={t}
-                  className="rounded-md border border-[#E5E7EB] bg-[#F5F6F8] px-2 py-0.5 text-[11px] text-[#667085]"
+                  className="rounded border border-[#D9D9D2] bg-[#F3F2ED]/65 px-2 py-0.5 text-[11px] text-[#68717D]"
                 >
                   {t}
                 </span>
@@ -304,7 +304,7 @@ export const Quiz: React.FC = () => {
 
             <button
               onClick={() => startQuiz()}
-              className="inline-flex h-9 shrink-0 items-center gap-1.5 rounded-lg bg-[#4F46E5] px-4 text-xs font-medium text-white transition-all duration-150 hover:bg-[#4338CA] active:scale-[0.98]"
+              className="inline-flex h-9 shrink-0 items-center gap-1.5 rounded bg-[#315BEA] px-4 text-xs font-medium text-white transition-colors hover:bg-[#254AC9]"
             >
               <Shuffle className="h-3.5 w-3.5" strokeWidth={1.5} />
               <span>
@@ -338,21 +338,21 @@ export const Quiz: React.FC = () => {
               >
                 {session.difficulty} · {session.questions.length} Questions
               </StatusBadge>
-              <h1 className="mt-2.5 text-lg font-semibold leading-snug text-[#252B36]">
+              <h1 className="mt-2.5 text-lg font-semibold leading-snug text-[#202A35]">
                 Quiz Complete
               </h1>
-              <p className="mt-0.5 text-xs text-[#667085]">
+              <p className="mt-0.5 text-xs text-[#68717D]">
                 Review missed answers and explanations below, or start another attempt.
               </p>
             </div>
 
-            <div className="flex items-center gap-2.5 rounded-xl border border-[#E5E7EB] bg-[#F5F6F8] px-4 py-2.5">
-              <Award className="h-5 w-5 text-[#4F46E5]" strokeWidth={1.5} />
+            <div className="flex items-center gap-2.5 rounded border border-[#D9D9D2] bg-[#F3F2ED]/65 px-4 py-2.5">
+              <Award className="h-5 w-5 text-[#315BEA]" strokeWidth={1.5} />
               <div>
-                <div className="text-lg font-semibold tabular-nums text-[#252B36]">
+                <div className="font-mono text-lg font-semibold tabular-nums text-[#202A35]">
                   {breakdown.percentage}%
                 </div>
-                <div className="text-xs tabular-nums text-[#667085]">
+                <div className="text-xs tabular-nums text-[#68717D]">
                   {breakdown.correct} / {breakdown.total} correct
                 </div>
               </div>
@@ -360,32 +360,32 @@ export const Quiz: React.FC = () => {
           </div>
 
           {/* Score Breakdown Tiles */}
-          <div className="mt-4 grid grid-cols-3 gap-3 border-t border-[#E5E7EB] pt-4 text-xs">
-            <div className="rounded-lg border border-[#E5E7EB] bg-[#F5F6F8] p-3">
-              <div className="font-medium text-[#667085]">Score</div>
-              <div className="mt-1 text-lg font-semibold tabular-nums text-[#4F46E5]">
+          <div className="mt-4 grid grid-cols-3 gap-3 border-t border-[#D9D9D2] pt-4 text-xs">
+            <div className="rounded border border-[#D9D9D2] bg-[#F3F2ED]/65 p-3">
+              <div className="font-medium text-[#68717D]">Score</div>
+              <div className="mt-1 font-mono text-lg font-semibold tabular-nums text-[#315BEA]">
                 {breakdown.percentage}%
               </div>
             </div>
-            <div className="rounded-lg border border-[#16A34A]/25 bg-[#F0FDF4] p-3">
-              <div className="font-medium text-[#15803D]">Correct</div>
-              <div className="mt-1 text-lg font-semibold tabular-nums text-[#15803D]">
+            <div className="rounded border border-[#25845A]/30 bg-[#EDF7F2] p-3">
+              <div className="font-medium text-[#25845A]">Correct</div>
+              <div className="mt-1 font-mono text-lg font-semibold tabular-nums text-[#25845A]">
                 {breakdown.correct}
               </div>
             </div>
-            <div className="rounded-lg border border-[#DC2626]/25 bg-[#FEF2F2] p-3">
-              <div className="font-medium text-[#B91C1C]">Incorrect</div>
-              <div className="mt-1 text-lg font-semibold tabular-nums text-[#B91C1C]">
+            <div className="rounded border border-[#C84C45]/30 bg-[#FBEFEE] p-3">
+              <div className="font-medium text-[#C84C45]">Incorrect</div>
+              <div className="mt-1 font-mono text-lg font-semibold tabular-nums text-[#C84C45]">
                 {incorrectQuestions.length}
               </div>
             </div>
           </div>
 
-          <div className="mt-4 flex flex-wrap items-center gap-2 border-t border-[#E5E7EB] pt-4">
+          <div className="mt-4 flex flex-wrap items-center gap-2 border-t border-[#D9D9D2] pt-4">
             {incorrectQuestions.length > 0 && (
               <button
                 onClick={retryIncorrectQuestions}
-                className="inline-flex h-8 items-center gap-1.5 rounded-lg bg-[#4F46E5] px-3.5 text-xs font-medium text-white transition-all duration-150 hover:bg-[#4338CA] active:scale-[0.98]"
+                className="inline-flex h-8 items-center gap-1.5 rounded bg-[#315BEA] px-3.5 text-xs font-medium text-white transition-colors hover:bg-[#254AC9]"
               >
                 <RotateCcw className="h-3.5 w-3.5" strokeWidth={1.5} />
                 <span>Retry {incorrectQuestions.length} incorrect</span>
@@ -393,14 +393,14 @@ export const Quiz: React.FC = () => {
             )}
             <button
               onClick={() => startQuiz()}
-              className="inline-flex h-8 items-center gap-1.5 rounded-lg border border-[#D1D5DB] bg-[#FFFFFF] px-3.5 text-xs font-medium text-[#252B36] transition-colors hover:bg-[#F5F6F8]"
+              className="inline-flex h-8 items-center gap-1.5 rounded border border-[#D9D9D2] bg-[#FFFFFF] px-3.5 text-xs font-medium text-[#202A35] transition-colors hover:bg-[#EAE9E3]"
             >
-              <Shuffle className="h-3.5 w-3.5 text-[#4F46E5]" strokeWidth={1.5} />
+              <Shuffle className="h-3.5 w-3.5 text-[#315BEA]" strokeWidth={1.5} />
               <span>Retry full quiz (new order)</span>
             </button>
             <button
               onClick={resetToSetup}
-              className="inline-flex h-8 items-center gap-1.5 rounded-lg border border-[#E5E7EB] bg-[#F5F6F8] px-3 text-xs text-[#667085] transition-colors hover:text-[#252B36]"
+              className="inline-flex h-8 items-center gap-1.5 rounded border border-[#D9D9D2] bg-[#EAE9E3]/60 px-3 text-xs text-[#68717D] transition-colors hover:text-[#202A35]"
             >
               Change settings
             </button>
@@ -409,27 +409,27 @@ export const Quiz: React.FC = () => {
 
         {/* Answer Review List */}
         <SurfacePanel className="space-y-3 p-5">
-          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#E5E7EB] pb-3">
-            <h2 className="text-sm font-semibold text-[#252B36]">
+          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#D9D9D2] pb-3">
+            <h2 className="text-sm font-semibold text-[#202A35]">
               Answer Review ({displayedReview.length})
             </h2>
-            <div className="flex items-center gap-1 rounded-lg border border-[#E5E7EB] bg-[#F5F6F8] p-1 text-xs">
+            <div className="flex items-center gap-1 rounded border border-[#D9D9D2] bg-[#EAE9E3]/80 p-0.5 text-xs">
               <button
                 onClick={() => setReviewFilter('incorrect')}
-                className={`rounded-md px-2.5 py-1 font-medium transition-colors duration-150 ${
+                className={`rounded-sm px-2.5 py-1 font-medium transition-colors duration-150 ${
                   reviewFilter === 'incorrect'
-                    ? 'bg-[#FFFFFF] text-[#B91C1C]'
-                    : 'text-[#667085] hover:text-[#252B36]'
+                    ? 'bg-[#FFFFFF] text-[#C84C45]'
+                    : 'text-[#68717D] hover:text-[#202A35]'
                 }`}
               >
                 Incorrect ({incorrectQuestions.length})
               </button>
               <button
                 onClick={() => setReviewFilter('all')}
-                className={`rounded-md px-2.5 py-1 font-medium transition-colors duration-150 ${
+                className={`rounded-sm px-2.5 py-1 font-medium transition-colors duration-150 ${
                   reviewFilter === 'all'
-                    ? 'bg-[#FFFFFF] text-[#4F46E5]'
-                    : 'text-[#667085] hover:text-[#252B36]'
+                    ? 'bg-[#FFFFFF] text-[#315BEA]'
+                    : 'text-[#68717D] hover:text-[#202A35]'
                 }`}
               >
                 All ({session.questions.length})
@@ -438,7 +438,7 @@ export const Quiz: React.FC = () => {
           </div>
 
           {displayedReview.length === 0 ? (
-            <div className="rounded-lg border border-[#16A34A]/25 bg-[#F0FDF4] p-3.5 text-xs text-[#15803D]">
+            <div className="rounded border border-[#25845A]/30 bg-[#EDF7F2] p-3.5 text-xs text-[#25845A]">
               Every question was answered correctly.
             </div>
           ) : (
@@ -449,15 +449,15 @@ export const Quiz: React.FC = () => {
                 return (
                   <div
                     key={q.id}
-                    className="space-y-1.5 rounded-lg border border-[#E5E7EB] bg-[#F5F6F8] p-3.5 text-xs"
+                    className="space-y-1.5 rounded border border-[#D9D9D2] bg-[#F3F2ED]/65 p-3.5 text-xs"
                   >
                     <div className="flex flex-wrap items-center justify-between gap-2">
-                      <span className="text-[11px] font-medium text-[#667085]">
+                      <span className="text-[11px] font-medium text-[#68717D]">
                         {q.topic} · {q.difficulty}
                       </span>
                       <span
                         className={`inline-flex items-center gap-1 font-medium ${
-                          right ? 'text-[#15803D]' : 'text-[#B91C1C]'
+                          right ? 'text-[#25845A]' : 'text-[#C84C45]'
                         }`}
                       >
                         {right ? (
@@ -468,19 +468,19 @@ export const Quiz: React.FC = () => {
                         {right ? 'Correct' : 'Incorrect'}
                       </span>
                     </div>
-                    <div className="font-medium leading-relaxed text-[#252B36]">
+                    <div className="font-semibold leading-relaxed text-[#202A35]">
                       {q.question}
                     </div>
                     {!right && (
-                      <div className="text-[#B91C1C]">
+                      <div className="text-[#C84C45]">
                         Your answer:{' '}
                         {chosen !== undefined ? q.options[chosen] : 'Unanswered'}
                       </div>
                     )}
-                    <div className="text-[#15803D]">
+                    <div className="text-[#25845A]">
                       Correct answer: {q.options[q.correctIndex]}
                     </div>
-                    <p className="leading-relaxed text-[#667085]">{q.explanation}</p>
+                    <p className="leading-relaxed text-[#68717D]">{q.explanation}</p>
                   </div>
                 );
               })}
@@ -499,15 +499,15 @@ export const Quiz: React.FC = () => {
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="flex items-center gap-2.5">
             <StatusBadge tone="info">{session.difficulty}</StatusBadge>
-            <span className="text-xs font-medium tabular-nums text-[#252B36]">
+            <span className="font-mono text-xs font-medium tabular-nums text-[#202A35]">
               Question {session.currentIndex + 1} of {session.questions.length}
             </span>
           </div>
 
           <div className="flex items-center gap-2.5">
-            <span className="text-xs tabular-nums text-[#667085]">
+            <span className="text-xs tabular-nums text-[#68717D]">
               Score{' '}
-              <strong className="font-semibold text-[#15803D]">
+              <strong className="font-mono font-semibold text-[#25845A]">
                 {breakdown.correct}
               </strong>{' '}
               / {breakdown.answered} answered
@@ -515,23 +515,23 @@ export const Quiz: React.FC = () => {
             <button
               onClick={() => startQuiz()}
               title="Restart with freshly shuffled questions"
-              className="inline-flex h-7 items-center gap-1 rounded-md border border-[#D1D5DB] bg-[#FFFFFF] px-2.5 text-xs text-[#667085] transition-colors hover:bg-[#F5F6F8] hover:text-[#252B36]"
+              className="inline-flex h-7 items-center gap-1 rounded border border-[#D9D9D2] bg-[#FFFFFF] px-2.5 text-xs text-[#68717D] transition-colors hover:bg-[#EAE9E3] hover:text-[#202A35]"
             >
               <RotateCcw className="h-3.5 w-3.5" strokeWidth={1.5} />
               <span>Restart</span>
             </button>
             <button
               onClick={resetToSetup}
-              className="h-7 rounded-md border border-[#E5E7EB] bg-[#F5F6F8] px-2.5 text-xs text-[#667085] transition-colors hover:text-[#252B36]"
+              className="h-7 rounded border border-[#D9D9D2] bg-[#EAE9E3]/60 px-2.5 text-xs text-[#68717D] transition-colors hover:text-[#202A35]"
             >
               Setup
             </button>
           </div>
         </div>
 
-        <div className="mt-3 h-1.5 w-full overflow-hidden rounded bg-[#E5E7EB]">
+        <div className="mt-3 h-1.5 w-full overflow-hidden rounded-full bg-[#D9D9D2]">
           <div
-            className="h-full bg-[#4F46E5] transition-[width] duration-200"
+            className="h-full bg-[#315BEA] transition-[width] duration-200"
             style={{ width: `${progressPct}%` }}
           />
         </div>
@@ -542,12 +542,12 @@ export const Quiz: React.FC = () => {
         <SurfacePanel className="space-y-4 p-5 sm:p-6">
           <div className="flex items-center justify-between gap-2">
             <StatusBadge tone="neutral">{currentQuestion.topic}</StatusBadge>
-            <span className="text-xs tabular-nums text-[#667085]">
+            <span className="font-mono text-xs tabular-nums text-[#68717D]">
               {session.currentIndex + 1} / {session.questions.length}
             </span>
           </div>
 
-          <h2 className="text-sm font-semibold leading-relaxed text-[#252B36]">
+          <h2 className="text-sm font-semibold leading-relaxed text-[#202A35]">
             {currentQuestion.question}
           </h2>
 
@@ -556,14 +556,14 @@ export const Quiz: React.FC = () => {
               const selected = chosenOption === idx;
               const letter = String.fromCharCode(65 + idx);
               let cls =
-                'border-[#E5E7EB] bg-[#F5F6F8] text-[#252B36] hover:border-[#D1D5DB] hover:bg-[#FFFFFF]';
+                'border-[#D9D9D2] bg-[#F3F2ED]/50 text-[#202A35] hover:border-[#BFC0B8] hover:bg-[#FFFFFF]';
               if (isAnswered) {
                 if (idx === currentQuestion.correctIndex) {
-                  cls = 'border-[#16A34A] bg-[#F0FDF4] font-medium text-[#15803D]';
+                  cls = 'border-[#25845A] bg-[#EDF7F2] font-medium text-[#25845A]';
                 } else if (selected) {
-                  cls = 'border-[#DC2626] bg-[#FEF2F2] font-medium text-[#B91C1C]';
+                  cls = 'border-[#C84C45] bg-[#FBEFEE] font-medium text-[#C84C45]';
                 } else {
-                  cls = 'border-[#E5E7EB] bg-[#F5F6F8] text-[#667085]';
+                  cls = 'border-[#D9D9D2] bg-[#F3F2ED]/50 text-[#68717D]';
                 }
               }
 
@@ -572,9 +572,9 @@ export const Quiz: React.FC = () => {
                   key={`${currentQuestion.id}-${idx}`}
                   disabled={isAnswered}
                   onClick={() => selectAnswer(currentQuestion.id, idx)}
-                  className={`flex w-full items-start gap-2.5 rounded-lg border p-3 text-left text-xs transition-colors duration-150 ${cls}`}
+                  className={`flex w-full items-start gap-2.5 rounded border p-3 text-left text-xs transition-colors duration-150 ${cls}`}
                 >
-                  <span className="mt-0.5 inline-flex h-5 w-5 shrink-0 items-center justify-center rounded border border-current/20 text-[11px] font-semibold">
+                  <span className="mt-0.5 inline-flex h-5 w-5 shrink-0 items-center justify-center rounded border border-current/25 font-mono text-[11px] font-semibold">
                     {letter}
                   </span>
                   <span className="leading-relaxed">{opt}</span>
@@ -585,10 +585,10 @@ export const Quiz: React.FC = () => {
 
           {isAnswered && (
             <div
-              className={`rl-animate-in flex items-start gap-2 rounded-lg border p-3.5 text-xs ${
+              className={`rl-animate-in flex items-start gap-2 rounded border p-3.5 text-xs ${
                 isCurrentCorrect
-                  ? 'border-[#16A34A]/30 bg-[#F0FDF4] text-[#15803D]'
-                  : 'border-[#DC2626]/30 bg-[#FEF2F2] text-[#B91C1C]'
+                  ? 'border-[#25845A]/30 bg-[#EDF7F2] text-[#25845A]'
+                  : 'border-[#C84C45]/30 bg-[#FBEFEE] text-[#C84C45]'
               }`}
             >
               {isCurrentCorrect ? (
@@ -606,14 +606,14 @@ export const Quiz: React.FC = () => {
                 <div className="font-semibold">
                   {isCurrentCorrect ? 'Correct answer' : 'Incorrect answer'}
                 </div>
-                <p className="mt-0.5 leading-relaxed text-[#252B36]">
+                <p className="mt-0.5 leading-relaxed text-[#202A35]">
                   {currentQuestion.explanation}
                 </p>
               </div>
             </div>
           )}
 
-          <div className="flex flex-wrap items-center justify-between gap-2 border-t border-[#E5E7EB] pt-4">
+          <div className="flex flex-wrap items-center justify-between gap-2 border-t border-[#D9D9D2] pt-4">
             <button
               onClick={() =>
                 setSession((prev) => ({
@@ -622,7 +622,7 @@ export const Quiz: React.FC = () => {
                 }))
               }
               disabled={session.currentIndex === 0}
-              className="inline-flex h-8 items-center gap-1 rounded-lg border border-[#D1D5DB] bg-[#FFFFFF] px-3 text-xs text-[#667085] transition-colors hover:bg-[#F5F6F8] hover:text-[#252B36] disabled:opacity-45"
+              className="inline-flex h-8 items-center gap-1 rounded border border-[#D9D9D2] bg-[#FFFFFF] px-3 text-xs text-[#68717D] transition-colors hover:bg-[#EAE9E3] hover:text-[#202A35] disabled:opacity-45"
             >
               <ChevronLeft className="h-3.5 w-3.5" strokeWidth={1.5} />
               <span>Previous</span>
@@ -641,7 +641,7 @@ export const Quiz: React.FC = () => {
                     }))
                   }
                   disabled={!isAnswered}
-                  className="inline-flex h-8 items-center gap-1 rounded-lg bg-[#4F46E5] px-3.5 text-xs font-medium text-white transition-all duration-150 hover:bg-[#4338CA] active:scale-[0.98] disabled:opacity-45"
+                  className="inline-flex h-8 items-center gap-1 rounded bg-[#315BEA] px-3.5 text-xs font-medium text-white transition-colors hover:bg-[#254AC9] disabled:opacity-45"
                 >
                   <span>Next question</span>
                   <ChevronRight className="h-3.5 w-3.5" strokeWidth={1.5} />
@@ -650,7 +650,7 @@ export const Quiz: React.FC = () => {
                 <button
                   onClick={finishQuiz}
                   disabled={!isAnswered}
-                  className="inline-flex h-8 items-center gap-1.5 rounded-lg bg-[#16A34A] px-4 text-xs font-medium text-white transition-all duration-150 hover:bg-[#15803D] active:scale-[0.98] disabled:opacity-45"
+                  className="inline-flex h-8 items-center gap-1.5 rounded bg-[#25845A] px-4 text-xs font-medium text-white transition-colors hover:bg-[#1E6E4B] disabled:opacity-45"
                 >
                   <span>Finish & view score</span>
                 </button>
