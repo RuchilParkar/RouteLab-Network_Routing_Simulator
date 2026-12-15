@@ -13,6 +13,7 @@ import {
   ReactFlow,
   useReactFlow,
 } from '@xyflow/react';
+import { normalizeDeviceType } from '../../data/deviceTypes';
 import type { NetworkEdge, NetworkNode } from '../../types/network';
 import { DeviceNode, type DeviceNodeData } from './DeviceNode';
 import { WeightedEdge, type WeightedEdgeData } from './WeightedEdge';
@@ -149,8 +150,9 @@ export const NetworkCanvas: React.FC<NetworkCanvasProps> = React.memo(({
           selected: selectedNodeId === n.id,
           draggable: editable,
           data: {
+            nodeId: n.id,
             label: n.label,
-            deviceType: n.type,
+            deviceType: normalizeDeviceType(n.type),
             status: n.status,
             ip: n.metadata?.ip,
             visualState,

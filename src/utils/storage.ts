@@ -1,3 +1,4 @@
+import { isKnownNodeType, normalizeDeviceType } from '../data/deviceTypes';
 import type {
   AlgorithmId,
   LearningProgress,
@@ -12,7 +13,6 @@ const PROGRESS_KEY = 'routelab_learning_progress_v1';
 const SESSION_KEY = 'routelab_session_v1';
 const QUIZ_KEY = 'routelab_quiz_state_v1';
 
-const VALID_NODE_TYPES = new Set(['computer', 'router', 'server', 'node']);
 const VALID_NODE_STATUSES = new Set(['active', 'failed']);
 const VALID_EDGE_STATUSES = new Set(['active', 'disabled', 'failed']);
 const VALID_ALGORITHMS = new Set<AlgorithmId>([
@@ -67,12 +67,16 @@ function isValidNode(n: unknown): n is NetworkNode {
   if (!n || typeof n !== 'object') return false;
   const obj = n as Record<string, unknown>;
   const pos = obj.position as Record<string, unknown> | undefined;
+  const hasValidTypeOrMissing =
+    obj.type === undefined ||
+    obj.type === null ||
+    obj.type === '' ||
+    isKnownNodeType(obj.type);
   return (
     typeof obj.id === 'string' &&
     obj.id.trim().length > 0 &&
     typeof obj.label === 'string' &&
-    typeof obj.type === 'string' &&
-    VALID_NODE_TYPES.has(obj.type) &&
+    hasValidTypeOrMissing &&
     typeof obj.status === 'string' &&
     VALID_NODE_STATUSES.has(obj.status) &&
     !!pos &&
@@ -135,6 +139,10 @@ function normalizeTopology(t: NetworkTopology): NetworkTopology {
     description: typeof t.description === 'string' ? t.description : '',
     createdAt: typeof t.createdAt === 'string' ? t.createdAt : new Date().toISOString(),
     updatedAt: typeof t.updatedAt === 'string' ? t.updatedAt : new Date().toISOString(),
+    nodes: t.nodes.map((n) => ({
+      ...n,
+      type: normalizeDeviceType(n.type),
+    })),
     edges: t.edges.map((e) => ({
       ...e,
       latency:

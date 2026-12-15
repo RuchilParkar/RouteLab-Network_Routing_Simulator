@@ -1,10 +1,12 @@
 import React from 'react';
 import { Handle, Position, type NodeProps } from '@xyflow/react';
 import { motion } from 'framer-motion';
-import { Cpu, Monitor, Network, Server, XCircle } from 'lucide-react';
+import { XCircle } from 'lucide-react';
+import { getDeviceTypeOption } from '../../data/deviceTypes';
 import type { NodeStatus, NodeType } from '../../types/network';
 
 export interface DeviceNodeData extends Record<string, unknown> {
+  nodeId?: string;
   label: string;
   deviceType: NodeType;
   status: NodeStatus;
@@ -27,26 +29,11 @@ export interface DeviceNodeData extends Record<string, unknown> {
   selected?: boolean;
 }
 
-const iconMap: Record<
-  NodeType,
-  React.ComponentType<{ className?: string; strokeWidth?: number }>
-> = {
-  computer: Monitor,
-  router: Network,
-  server: Server,
-  node: Cpu,
-};
-
-const deviceTypeLabel: Record<NodeType, string> = {
-  computer: 'Host',
-  router: 'Router',
-  server: 'Server',
-  node: 'Node',
-};
-
-export const DeviceNode: React.FC<NodeProps> = React.memo(({ data, selected }) => {
+export const DeviceNode: React.FC<NodeProps> = React.memo(({ id, data, selected }) => {
   const d = data as DeviceNodeData;
-  const Icon = iconMap[d.deviceType] ?? Cpu;
+  const deviceMeta = getDeviceTypeOption(d.deviceType);
+  const Icon = deviceMeta.icon;
+  const displayId = typeof d.nodeId === 'string' && d.nodeId ? d.nodeId : id;
   const isFailed = d.status === 'failed' || d.visualState === 'failed';
 
   let surfaceClass =
@@ -89,7 +76,7 @@ export const DeviceNode: React.FC<NodeProps> = React.memo(({ data, selected }) =
 
   return (
     <div
-      title={`${d.label} · ${deviceTypeLabel[d.deviceType]}${d.ip ? ` · ${d.ip}` : ''} · ${isFailed ? 'Failed' : 'Active'}`}
+      title={`${d.label} (${displayId}) · ${deviceMeta.label}${d.ip ? ` · ${d.ip}` : ''} · ${isFailed ? 'Failed' : 'Active'}`}
       className={`relative min-w-[154px] rounded-xl border px-3 py-2.5 transition-colors duration-150 ${surfaceClass}`}
     >
       <Handle
@@ -108,7 +95,7 @@ export const DeviceNode: React.FC<NodeProps> = React.memo(({ data, selected }) =
         <div className="flex items-center gap-1.5">
           <span className={`h-1.5 w-1.5 rounded-full ${statusDot}`} />
           <span className="font-medium tracking-wide text-[#667085]">
-            {deviceTypeLabel[d.deviceType].toUpperCase()}
+            {deviceMeta.label.toUpperCase()}
           </span>
         </div>
 
@@ -153,12 +140,9 @@ export const DeviceNode: React.FC<NodeProps> = React.memo(({ data, selected }) =
           <div className="truncate text-xs font-medium text-[#252B36]">
             {d.label}
           </div>
-          <div
-            className={`truncate text-[10.5px] text-[#667085] ${
-              d.ip ? 'font-mono' : ''
-            }`}
-          >
-            {d.ip ?? deviceTypeLabel[d.deviceType]}
+          <div className="truncate font-mono text-[10px] text-[#667085]">
+            {displayId}
+            {d.ip ? ` · ${d.ip}` : ''}
           </div>
         </div>
       </div>

@@ -1,4 +1,5 @@
 import { create } from 'zustand';
+import { getDeviceTypeOption, normalizeDeviceType } from '../data/deviceTypes';
 import { createSampleTopology, SAMPLE_TOPOLOGY_ID } from '../data/sampleNetwork';
 import type {
   AlgorithmId,
@@ -219,8 +220,8 @@ export const useRouteLabStore = create<RouteLabState>((set, get) => ({
       nodes: [
         {
           id: 'n1',
-          label: 'Node-1',
-          type: 'computer',
+          label: 'PC-1',
+          type: 'pc',
           position: { x: 150, y: 200 },
           status: 'active',
         },
@@ -442,19 +443,15 @@ export const useRouteLabStore = create<RouteLabState>((set, get) => ({
   addNode: (type, position, label) => {
     const topo = get().getActiveTopology();
     const id = `n-${Date.now().toString(36)}-${Math.floor(Math.random() * 1000)}`;
-    const prefix =
-      type === 'router'
-        ? 'R'
-        : type === 'server'
-          ? 'SRV'
-          : type === 'computer'
-            ? 'PC'
-            : 'N';
-    const count = topo.nodes.filter((n) => n.type === type).length + 1;
+    const normalizedType = normalizeDeviceType(type);
+    const meta = getDeviceTypeOption(normalizedType);
+    const count =
+      topo.nodes.filter((n) => normalizeDeviceType(n.type) === normalizedType)
+        .length + 1;
     const newNode: NetworkNode = {
       id,
-      label: label ?? `${prefix}-${count}`,
-      type,
+      label: label ?? `${meta.prefix}-${count}`,
+      type: normalizedType,
       position: position ?? {
         x: 180 + (topo.nodes.length % 5) * 90,
         y: 120 + (topo.nodes.length % 4) * 70,
@@ -481,6 +478,9 @@ export const useRouteLabStore = create<RouteLabState>((set, get) => ({
     const topo = get().getActiveTopology();
     const recordHistory = options?.recordHistory ?? true;
     const safePatch: Partial<NetworkNode> = { ...patch };
+    if (safePatch.type !== undefined) {
+      safePatch.type = normalizeDeviceType(safePatch.type);
+    }
     if (safePatch.position) {
       if (
         !Number.isFinite(safePatch.position.x) ||

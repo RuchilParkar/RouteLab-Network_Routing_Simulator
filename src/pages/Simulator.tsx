@@ -2,7 +2,6 @@ import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import {
   AlertTriangle,
   CheckCircle2,
-  Cpu,
   Download,
   Eye,
   EyeOff,
@@ -12,14 +11,11 @@ import {
   Keyboard,
   Loader2,
   Maximize2,
-  Monitor,
-  Network,
   Pause,
   Play,
   Redo2,
   RotateCcw,
   Send,
-  Server,
   ShieldCheck,
   SkipBack,
   SkipForward,
@@ -35,17 +31,22 @@ import {
 import { NetworkCanvas } from '../components/network/NetworkCanvas';
 import { notify } from '../components/ui/ToastBanner';
 import { ALGORITHM_LIST, ALGORITHM_MODULES } from '../data/algorithmModules';
+import {
+  DEVICE_TYPE_OPTIONS,
+  getDeviceTypeOption,
+  normalizeDeviceType,
+} from '../data/deviceTypes';
 import { createSampleTopology } from '../data/sampleNetwork';
 import { useKeyboardShortcuts } from '../hooks/useKeyboardShortcuts';
 import { useSimulationPlayer } from '../hooks/useSimulationPlayer';
 import { useRouteLabStore } from '../store/useRouteLabStore';
 import type {
   AlgorithmId,
+  DeviceType,
   EdgeStatus,
   NetworkEdge,
   NetworkNode,
   NodeStatus,
-  NodeType,
 } from '../types/network';
 import {
   exportTopologyAsJson,
@@ -156,6 +157,7 @@ export const Simulator: React.FC<SimulatorProps> = ({
   const [panelOpen, setPanelOpen] = useState<boolean>(true);
 
   // Edit state
+  const [newDeviceType, setNewDeviceType] = useState<DeviceType>('router');
   const [selectedNodeId, setSelectedNodeId] = useState<string | null>(null);
   const [selectedEdgeId, setSelectedEdgeId] = useState<string | null>(null);
   const [newTopoName, setNewTopoName] = useState('');
@@ -955,33 +957,46 @@ export const Simulator: React.FC<SimulatorProps> = ({
           {/* Edit Controls */}
           {mode === 'edit' && (
             <div className="flex flex-wrap items-center gap-1.5">
-              {(
-                [
-                  { type: 'computer' as NodeType, label: 'PC', icon: Monitor },
-                  { type: 'router' as NodeType, label: 'Router', icon: Network },
-                  { type: 'server' as NodeType, label: 'Server', icon: Server },
-                  { type: 'node' as NodeType, label: 'Node', icon: Cpu },
-                ] as const
-              ).map((item) => {
-                const Icon = item.icon;
-                return (
-                  <button
-                    key={item.type}
-                    onClick={() => {
-                      const id = addNode(item.type);
-                      setSelectedNodeId(id);
-                      setSelectedEdgeId(null);
-                      player.reset();
-                      setPacketRecoveryNote(null);
-                      showEditFeedback(`Added ${item.label}`);
-                    }}
-                    className="inline-flex h-7 items-center gap-1 rounded-md border border-[#D1D5DB] bg-[#FFFFFF] px-2 text-xs text-[#252B36] transition-colors hover:bg-[#F5F6F8]"
-                  >
-                    <Icon className="h-3.5 w-3.5 text-[#667085]" strokeWidth={1.5} />
-                    <span>+ {item.label}</span>
-                  </button>
-                );
-              })}
+              <div className="inline-flex h-7 items-center overflow-hidden rounded-md border border-[#D1D5DB] bg-[#FFFFFF]">
+                <span
+                  className="flex items-center pl-2 text-[#667085]"
+                  aria-hidden="true"
+                >
+                  {(() => {
+                    const SelectedIcon = getDeviceTypeOption(newDeviceType).icon;
+                    return (
+                      <SelectedIcon className="h-3.5 w-3.5" strokeWidth={1.5} />
+                    );
+                  })()}
+                </span>
+                <select
+                  aria-label="New node device type"
+                  value={newDeviceType}
+                  onChange={(e) => setNewDeviceType(e.target.value as DeviceType)}
+                  className="h-full bg-transparent px-1.5 text-xs text-[#252B36] focus:outline-none"
+                >
+                  {DEVICE_TYPE_OPTIONS.map((opt) => (
+                    <option key={opt.type} value={opt.type}>
+                      {opt.label}
+                    </option>
+                  ))}
+                </select>
+                <button
+                  type="button"
+                  onClick={() => {
+                    const meta = getDeviceTypeOption(newDeviceType);
+                    const id = addNode(meta.type);
+                    setSelectedNodeId(id);
+                    setSelectedEdgeId(null);
+                    player.reset();
+                    setPacketRecoveryNote(null);
+                    showEditFeedback(`Added ${meta.label}`);
+                  }}
+                  className="inline-flex h-full items-center border-l border-[#E5E7EB] bg-[#EEF2FF] px-2.5 text-xs font-medium text-[#4F46E5] transition-colors hover:bg-[#4F46E5] hover:text-white"
+                >
+                  + Add {getDeviceTypeOption(newDeviceType).label}
+                </button>
+              </div>
 
               <select
                 aria-label="Connect from node"
@@ -2035,7 +2050,14 @@ export const Simulator: React.FC<SimulatorProps> = ({
 
                 {selectedNode ? (
                   <div className="space-y-2.5">
-                    <div className="font-semibold text-[#252B36]">Node Properties</div>
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="font-semibold text-[#252B36]">
+                        Node Properties
+                      </span>
+                      <span className="rounded border border-[#E5E7EB] bg-[#F5F6F8] px-1.5 py-0.5 font-mono text-[10.5px] text-[#667085]">
+                        {selectedNode.id}
+                      </span>
+                    </div>
                     <div>
                       <label htmlFor="edit-node-name" className="mb-1 block text-[11px] text-[#667085]">
                         Name
@@ -2053,23 +2075,35 @@ export const Simulator: React.FC<SimulatorProps> = ({
                     <div className="grid grid-cols-2 gap-2">
                       <div>
                         <label htmlFor="edit-node-type" className="mb-1 block text-[11px] text-[#667085]">
-                          Type
+                          Device Type
                         </label>
-                        <select
-                          id="edit-node-type"
-                          value={selectedNode.type}
-                          onChange={(e) =>
-                            updateNode(selectedNode.id, {
-                              type: e.target.value as NodeType,
-                            })
-                          }
-                          className="h-8 w-full rounded-lg border border-[#D1D5DB] bg-[#FFFFFF] px-2 text-[#252B36]"
-                        >
-                          <option value="computer">Computer</option>
-                          <option value="router">Router</option>
-                          <option value="server">Server</option>
-                          <option value="node">Node</option>
-                        </select>
+                        <div className="flex h-8 items-center rounded-lg border border-[#D1D5DB] bg-[#FFFFFF] px-2">
+                          {(() => {
+                            const CurrentIcon = getDeviceTypeOption(selectedNode.type).icon;
+                            return (
+                              <CurrentIcon
+                                className="mr-1.5 h-3.5 w-3.5 shrink-0 text-[#4F46E5]"
+                                strokeWidth={1.5}
+                              />
+                            );
+                          })()}
+                          <select
+                            id="edit-node-type"
+                            value={normalizeDeviceType(selectedNode.type)}
+                            onChange={(e) =>
+                              updateNode(selectedNode.id, {
+                                type: e.target.value as DeviceType,
+                              })
+                            }
+                            className="h-full min-w-0 flex-1 bg-transparent text-[#252B36] focus:outline-none"
+                          >
+                            {DEVICE_TYPE_OPTIONS.map((opt) => (
+                              <option key={opt.type} value={opt.type}>
+                                {opt.label}
+                              </option>
+                            ))}
+                          </select>
+                        </div>
                       </div>
                       <div>
                         <label htmlFor="edit-node-status" className="mb-1 block text-[11px] text-[#667085]">

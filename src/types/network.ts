@@ -1,4 +1,6 @@
-export type NodeType = 'computer' | 'router' | 'server' | 'node';
+export type DeviceType = 'router' | 'switch' | 'server' | 'pc' | 'firewall';
+export type LegacyNodeType = 'computer' | 'node';
+export type NodeType = DeviceType | LegacyNodeType;
 export type NodeStatus = 'active' | 'failed';
 export type EdgeStatus = 'active' | 'disabled' | 'failed';
 

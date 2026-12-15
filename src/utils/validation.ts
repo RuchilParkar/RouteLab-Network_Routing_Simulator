@@ -1,3 +1,4 @@
+import { isKnownNodeType, normalizeDeviceType } from '../data/deviceTypes';
 import type {
   AlgorithmId,
   EdgeStatus,
@@ -5,10 +6,8 @@ import type {
   NetworkNode,
   NetworkTopology,
   NodeStatus,
-  NodeType,
 } from '../types/network';
 
-const VALID_NODE_TYPES = new Set<NodeType>(['computer', 'router', 'server', 'node']);
 const VALID_NODE_STATUSES = new Set<NodeStatus>(['active', 'failed']);
 const VALID_EDGE_STATUSES = new Set<EdgeStatus>(['active', 'disabled', 'failed']);
 
@@ -69,7 +68,11 @@ export function validateTopology(topology: NetworkTopology): TopologyValidationR
     if (typeof node.label !== 'string' || node.label.trim().length === 0) {
       warnings.push(`Node "${node.id}" has an empty label.`);
     }
-    if (!VALID_NODE_TYPES.has(node.type)) {
+    if (
+      node.type !== undefined &&
+      node.type !== null &&
+      !isKnownNodeType(node.type)
+    ) {
       errors.push(`Node "${node.id}" has invalid type "${String(node.type)}".`);
     }
     if (!VALID_NODE_STATUSES.has(node.status)) {
@@ -239,10 +242,7 @@ export function sanitizeImportedTopology(raw: unknown): {
     ) {
       return { topology: null, error: `Node "${id}" has invalid position coordinates.` };
     }
-    const type =
-      typeof nObj.type === 'string' && VALID_NODE_TYPES.has(nObj.type as NodeType)
-        ? (nObj.type as NodeType)
-        : 'router';
+    const type = normalizeDeviceType(nObj.type);
     const status =
       typeof nObj.status === 'string' && VALID_NODE_STATUSES.has(nObj.status as NodeStatus)
         ? (nObj.status as NodeStatus)

@@ -15,7 +15,7 @@ export function createSampleTopology(): NetworkTopology {
       {
         id: 'n1',
         label: 'PC-A (Source)',
-        type: 'computer',
+        type: 'pc',
         position: { x: 80, y: 200 },
         status: 'active',
         metadata: { ip: '10.0.1.10', region: 'Edge-West' },

@@ -1,3 +1,4 @@
+import { getDeviceTypeOption } from '../data/deviceTypes';
 import type { NetworkTopology } from '../types/network';
 import { sanitizeImportedTopology } from './validation';
 
@@ -224,7 +225,7 @@ export function renderTopologyToPngDataUrl(
     ctx.textBaseline = 'alphabetic';
     ctx.fillStyle = '#667085';
     ctx.font = '500 9.5px "JetBrains Mono", monospace';
-    ctx.fillText(node.type.toUpperCase(), x + 12, y + 18);
+    ctx.fillText(getDeviceTypeOption(node.type).label.toUpperCase(), x + 12, y + 18);
 
     if (options?.sourceNodeId === node.id) {
       ctx.fillStyle = '#4F46E5';
